@@ -381,7 +381,7 @@
     #start-screen[hidden] { display: none; }
     .start-header {
       width: 100%;
-      max-width: 780px;
+      max-width: 960px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -392,42 +392,44 @@
     .title-card {
       text-align: center;
       pointer-events: auto;
-      background: linear-gradient(180deg, rgba(255,251,240,0.95), rgba(255,238,199,0.9));
-      padding: 0.88rem 1.75rem;
-      border-radius: 26px;
-      border: 3px solid var(--gold);
-      box-shadow: 0 14px 36px rgba(15, 30, 20, 0.32), 0 0 0 4px rgba(255, 183, 3, 0.22);
+      background: linear-gradient(180deg, rgba(255,252,245,0.88), rgba(255,243,214,0.82));
+      padding: 0.62rem 1.55rem 0.68rem;
+      border-radius: 22px;
+      border: 2.5px solid rgba(255, 183, 3, 0.9);
+      box-shadow: 0 12px 32px rgba(10, 22, 16, 0.28), 0 0 0 1px rgba(255, 255, 255, 0.55) inset;
       max-width: 92vw;
-      backdrop-filter: blur(10px);
-      animation: titleFloat 3.6s ease-in-out infinite;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      animation: titleFloat 4s ease-in-out infinite;
     }
     @keyframes titleFloat {
       0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-4px); }
+      50% { transform: translateY(-3px); }
     }
     .title-eyebrow {
       display: inline-block;
-      font-size: 0.7rem;
+      font-size: 0.64rem;
       font-weight: 900;
-      letter-spacing: 0.14em;
+      letter-spacing: 0.16em;
       text-transform: uppercase;
-      color: #9c5200;
-      background: rgba(255, 183, 3, 0.24);
-      padding: 0.18rem 0.65rem;
+      color: #8c4800;
+      background: rgba(255, 183, 3, 0.22);
+      padding: 0.14rem 0.62rem;
       border-radius: 999px;
-      margin-bottom: 0.2rem;
+      margin-bottom: 0.12rem;
     }
     .title-card h1 {
-      font-size: clamp(2rem, 5.8vw, 3.25rem);
-      color: #143d2b;
-      letter-spacing: -0.02em;
-      text-shadow: 0 2px 0 #ffe169, 0 5px 14px rgba(255, 183, 3, 0.28);
+      font-size: clamp(1.75rem, 5vw, 2.75rem);
+      color: #133c29;
+      letter-spacing: -0.025em;
+      line-height: 1.08;
+      text-shadow: 0 2px 0 rgba(255, 225, 105, 0.85);
     }
     .title-card p {
-      margin: 0.2rem 0 0;
+      margin: 0.14rem 0 0;
       font-weight: 700;
-      color: #7f4f24;
-      font-size: clamp(0.82rem, 2.1vw, 0.98rem);
+      color: #6f4518;
+      font-size: clamp(0.78rem, 1.9vw, 0.92rem);
     }
     .start-footer {
       width: 100%;
@@ -1962,18 +1964,207 @@
     dirLight.shadow.bias = -0.0005;
     scene.add(dirLight);
 
+    // =========================================================================
+    // PROCEDURAL REAL-WORLD CANVAS TEXTURES (Zero External Assets!)
+    // =========================================================================
+    function makeProceduralTex(size, drawFn, repeatX = 1, repeatY = 1) {
+      if (typeof THREE.CanvasTexture !== 'function') return null;
+      const cv = document.createElement('canvas');
+      if (!cv || !cv.getContext) return null;
+      cv.width = size;
+      cv.height = size;
+      const ctx = cv.getContext('2d');
+      drawFn(ctx, size);
+      const tex = new THREE.CanvasTexture(cv);
+      if (THREE.RepeatWrapping) {
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+      }
+      if (tex.repeat && tex.repeat.set) tex.repeat.set(repeatX, repeatY);
+      if (THREE.SRGBColorSpace && 'colorSpace' in tex) tex.colorSpace = THREE.SRGBColorSpace;
+      const maxAniso = renderer.capabilities && renderer.capabilities.getMaxAnisotropy
+        ? renderer.capabilities.getMaxAnisotropy() : 1;
+      if (maxAniso > 1) tex.anisotropy = Math.min(8, maxAniso);
+      return tex;
+    }
+
+    const TEX = {
+      asphalt: makeProceduralTex(256, (c, s) => {
+        c.fillStyle = '#36393e';
+        c.fillRect(0, 0, s, s);
+        for (let i = 0; i < 6500; i++) {
+          const x = Math.random() * s, y = Math.random() * s;
+          const v = 38 + Math.floor(Math.random() * 42);
+          c.fillStyle = `rgb(${v},${v},${v + 2})`;
+          c.fillRect(x, y, 2, 2);
+        }
+        // Subtle worn tire track sheen down the lanes
+        c.fillStyle = 'rgba(20,22,25,0.22)';
+        c.fillRect(s * 0.14, 0, s * 0.12, s);
+        c.fillRect(s * 0.44, 0, s * 0.12, s);
+        c.fillRect(s * 0.74, 0, s * 0.12, s);
+        // Fine gravel edge dust
+        const gL = c.createLinearGradient(0, 0, s * 0.1, 0);
+        gL.addColorStop(0, 'rgba(155,82,54,0.38)');
+        gL.addColorStop(1, 'rgba(155,82,54,0)');
+        c.fillStyle = gL; c.fillRect(0, 0, s * 0.1, s);
+        const gR = c.createLinearGradient(s, 0, s * 0.9, 0);
+        gR.addColorStop(0, 'rgba(155,82,54,0.38)');
+        gR.addColorStop(1, 'rgba(155,82,54,0)');
+        c.fillStyle = gR; c.fillRect(s * 0.9, 0, s * 0.1, s);
+      }, 1, 3),
+
+      redSoil: makeProceduralTex(256, (c, s) => {
+        c.fillStyle = '#a84b31';
+        c.fillRect(0, 0, s, s);
+        for (let i = 0; i < 4200; i++) {
+          const x = Math.random() * s, y = Math.random() * s;
+          const r = 135 + Math.floor(Math.random() * 62);
+          const g = 55 + Math.floor(Math.random() * 38);
+          const b = 32 + Math.floor(Math.random() * 26);
+          c.fillStyle = `rgb(${r},${g},${b})`;
+          c.fillRect(x, y, 2 + (i % 2), 2 + (i % 3 === 0 ? 1 : 0));
+        }
+        // Small laterite pebbles
+        for (let i = 0; i < 140; i++) {
+          c.fillStyle = i % 2 === 0 ? 'rgba(90,34,18,0.45)' : 'rgba(210,128,90,0.42)';
+          c.beginPath();
+          c.arc(Math.random() * s, Math.random() * s, 1.5 + Math.random() * 2.5, 0, Math.PI * 2);
+          c.fill();
+        }
+      }, 2, 4),
+
+      laterite: makeProceduralTex(256, (c, s) => {
+        c.fillStyle = '#8e3826';
+        c.fillRect(0, 0, s, s);
+        const rows = 8, cols = 4, rh = s / rows, cw = s / cols;
+        for (let r = 0; r < rows; r++) {
+          const off = (r % 2) * (cw / 2);
+          for (let col = -1; col <= cols; col++) {
+            const shade = 128 + Math.floor(Math.random() * 34);
+            c.fillStyle = `rgb(${shade},${Math.floor(shade * 0.42)},${Math.floor(shade * 0.28)})`;
+            c.fillRect(col * cw + off + 2, r * rh + 2, cw - 4, rh - 4);
+            // Porous laterite pitting
+            c.fillStyle = 'rgba(65,22,14,0.35)';
+            for (let p = 0; p < 10; p++) {
+              c.fillRect(col * cw + off + 4 + Math.random() * (cw - 8), r * rh + 4 + Math.random() * (rh - 8), 2, 2);
+            }
+          }
+        }
+      }, 2, 1),
+
+      paddy: makeProceduralTex(256, (c, s) => {
+        c.fillStyle = '#5da42b';
+        c.fillRect(0, 0, s, s);
+        for (let i = 0; i < 3600; i++) {
+          const x = Math.random() * s, y = Math.random() * s;
+          const g = 138 + Math.floor(Math.random() * 68);
+          c.fillStyle = `rgb(${Math.floor(g * 0.56)},${g},${Math.floor(g * 0.24)})`;
+          c.fillRect(x, y, 2, 6);
+        }
+        // Subtle parallel rice-planting rows
+        c.fillStyle = 'rgba(42,88,24,0.22)';
+        for (let ry = 0; ry < s; ry += 16) c.fillRect(0, ry, s, 3);
+      }, 5, 2),
+
+      tileRoof: makeProceduralTex(256, (c, s) => {
+        c.fillStyle = '#b44824';
+        c.fillRect(0, 0, s, s);
+        const rows = 8, cols = 12, rh = s / rows, cw = s / cols;
+        for (let r = 0; r < rows; r++) {
+          for (let col = 0; col < cols; col++) {
+            const x = col * cw, y = r * rh;
+            const g = c.createLinearGradient(x, y, x + cw, y);
+            g.addColorStop(0, '#8d3216');
+            g.addColorStop(0.5, '#d46238');
+            g.addColorStop(1, '#7a2912');
+            c.fillStyle = g;
+            c.fillRect(x + 1, y + 1, cw - 2, rh - 2);
+            c.fillStyle = 'rgba(45,16,8,0.45)';
+            c.fillRect(x, y + rh - 3, cw, 3);
+          }
+        }
+      }, 2, 2),
+
+      houseWall: makeProceduralTex(256, (c, s) => {
+        c.fillStyle = '#f5e9cc';
+        c.fillRect(0, 0, s, s);
+        for (let i = 0; i < 2200; i++) {
+          const v = 225 + Math.floor(Math.random() * 24);
+          c.fillStyle = `rgba(${v},${v - 12},${v - 34},0.35)`;
+          c.fillRect(Math.random() * s, Math.random() * s, 4, 4);
+        }
+        // Subtle damp plinth weathering along bottom edge
+        const bot = c.createLinearGradient(0, s * 0.72, 0, s);
+        bot.addColorStop(0, 'rgba(120,90,60,0)');
+        bot.addColorStop(1, 'rgba(110,82,55,0.28)');
+        c.fillStyle = bot; c.fillRect(0, s * 0.72, s, s * 0.28);
+      }, 1, 1),
+
+      palmBark: makeProceduralTex(128, (c, s) => {
+        c.fillStyle = '#7e6047';
+        c.fillRect(0, 0, s, s);
+        for (let y = 0; y < s; y += 10) {
+          c.fillStyle = 'rgba(65,45,30,0.42)';
+          c.fillRect(0, y, s, 3);
+          c.fillStyle = 'rgba(162,130,98,0.28)';
+          c.fillRect(0, y + 3, s, 2);
+        }
+      }, 1, 2),
+
+      water: makeProceduralTex(256, (c, s) => {
+        c.fillStyle = '#1f9ea6';
+        c.fillRect(0, 0, s, s);
+        for (let i = 0; i < 160; i++) {
+          const x = Math.random() * s, y = Math.random() * s;
+          c.fillStyle = i % 2 === 0 ? 'rgba(205,248,255,0.28)' : 'rgba(14,98,108,0.26)';
+          c.fillRect(x, y, 16 + Math.random() * 26, 2);
+        }
+      }, 3, 2),
+
+      wood: makeProceduralTex(128, (c, s) => {
+        c.fillStyle = '#7a4a24';
+        c.fillRect(0, 0, s, s);
+        for (let y = 0; y < s; y += 6) {
+          c.fillStyle = `rgba(60,32,12,${0.12 + Math.random() * 0.2})`;
+          c.fillRect(0, y, s, 2);
+        }
+      }, 1, 1),
+
+      lampPool: makeProceduralTex(256, (c, s) => {
+        const g = c.createRadialGradient(s / 2, s / 2, s * 0.04, s / 2, s / 2, s * 0.49);
+        g.addColorStop(0.0, 'rgba(255, 224, 130, 0.85)');
+        g.addColorStop(0.32, 'rgba(255, 196, 80, 0.48)');
+        g.addColorStop(0.68, 'rgba(255, 168, 45, 0.16)');
+        g.addColorStop(1.0, 'rgba(255, 150, 30, 0.0)');
+        c.fillStyle = g;
+        c.fillRect(0, 0, s, s);
+      }, 1, 1),
+
+      glowHalo: makeProceduralTex(256, (c, s) => {
+        const g = c.createRadialGradient(s / 2, s / 2, s * 0.12, s / 2, s / 2, s * 0.5);
+        g.addColorStop(0.0, 'rgba(255, 250, 220, 0.95)');
+        g.addColorStop(0.36, 'rgba(255, 222, 140, 0.45)');
+        g.addColorStop(0.7, 'rgba(255, 195, 95, 0.12)');
+        g.addColorStop(1.0, 'rgba(255, 180, 70, 0.0)');
+        c.fillStyle = g;
+        c.fillRect(0, 0, s, s);
+      }, 1, 1)
+    };
+
     const MAT = {
-      tar: new THREE.MeshLambertMaterial({ color: 0x3b3e42 }),
-      tarDash: new THREE.MeshBasicMaterial({ color: 0xe9e3d5 }),
-      redSoil: new THREE.MeshLambertMaterial({ color: 0xb55338 }),
-      laterite: new THREE.MeshLambertMaterial({ color: 0x9e3f2c }),
-      paddy: new THREE.MeshLambertMaterial({ color: 0x70c132 }),
-      paddyBright: new THREE.MeshLambertMaterial({ color: 0x8ac926 }),
-      bund: new THREE.MeshLambertMaterial({ color: 0x7f5539 }),
-      canalWater: new THREE.MeshPhongMaterial({ color: 0x2ec4b6, shininess: 85 }),
-      backwater: new THREE.MeshPhongMaterial({ color: 0x1b9aaa, shininess: 95 }),
-      skin: new THREE.MeshLambertMaterial({ color: 0xc68652 }),
-      hair: new THREE.MeshLambertMaterial({ color: 0x221a18 }),
+      tar: new THREE.MeshLambertMaterial({ color: TEX.asphalt ? 0xffffff : 0x3b3e42, map: TEX.asphalt }),
+      tarDash: new THREE.MeshBasicMaterial({ color: 0xe6dfd1 }),
+      redSoil: new THREE.MeshLambertMaterial({ color: TEX.redSoil ? 0xffffff : 0xb55338, map: TEX.redSoil }),
+      laterite: new THREE.MeshLambertMaterial({ color: TEX.laterite ? 0xffffff : 0x9e3f2c, map: TEX.laterite }),
+      paddy: new THREE.MeshLambertMaterial({ color: TEX.paddy ? 0xffffff : 0x70c132, map: TEX.paddy }),
+      paddyBright: new THREE.MeshLambertMaterial({ color: TEX.paddy ? 0xeef9df : 0x8ac926, map: TEX.paddy }),
+      bund: new THREE.MeshLambertMaterial({ color: 0x7a5234 }),
+      canalWater: new THREE.MeshPhongMaterial({ color: TEX.water ? 0xffffff : 0x2ec4b6, map: TEX.water, shininess: 110, specular: 0xcaf0f8 }),
+      backwater: new THREE.MeshPhongMaterial({ color: TEX.water ? 0xd2f5f8 : 0x1b9aaa, map: TEX.water, shininess: 120, specular: 0xffffff }),
+      skin: new THREE.MeshLambertMaterial({ color: 0xc7844e }),
+      skinDark: new THREE.MeshLambertMaterial({ color: 0xa66738 }),
+      hair: new THREE.MeshLambertMaterial({ color: 0x1c1512 }),
       jasmine: new THREE.MeshLambertMaterial({ color: 0xfffdf5 }),
       shirtDynamic: new THREE.MeshLambertMaterial({ color: 0x219ebc }),
       munduDynamic: new THREE.MeshLambertMaterial({ color: 0xfaf3e0 }),
@@ -1982,26 +2173,32 @@
       boatTrimDynamic: new THREE.MeshLambertMaterial({ color: 0xd4a017 }),
       mundu: new THREE.MeshLambertMaterial({ color: 0xfaf3e0 }),
       sandal: new THREE.MeshLambertMaterial({ color: 0x4a2c18 }),
-      wood: new THREE.MeshLambertMaterial({ color: 0x7f4f24 }),
-      woodDark: new THREE.MeshLambertMaterial({ color: 0x582f0e }),
-      palmTrunk: new THREE.MeshLambertMaterial({ color: 0x8d6e53, flatShading: true }),
-      palmLeaf: new THREE.MeshLambertMaterial({ color: 0x388e3c, flatShading: true }),
-      bamboo: new THREE.MeshLambertMaterial({ color: 0x80b918 }),
-      leaf: new THREE.MeshLambertMaterial({ color: 0x2d6a4f, flatShading: true }),
-      leafLight: new THREE.MeshLambertMaterial({ color: 0x52b788, flatShading: true }),
-      puddle: new THREE.MeshPhongMaterial({ color: 0x3a86a8, shininess: 95, transparent: true, opacity: 0.85 }),
-      coconutBrown: new THREE.MeshLambertMaterial({ color: 0x6c4627, flatShading: true }),
-      coconutGreen: new THREE.MeshLambertMaterial({ color: 0x6a994e, flatShading: true }),
+      wood: new THREE.MeshLambertMaterial({ color: TEX.wood ? 0xffffff : 0x7f4f24, map: TEX.wood }),
+      woodDark: new THREE.MeshLambertMaterial({ color: 0x522c0f }),
+      palmTrunk: new THREE.MeshLambertMaterial({ color: TEX.palmBark ? 0xffffff : 0x8d6e53, map: TEX.palmBark }),
+      palmLeaf: new THREE.MeshLambertMaterial({ color: 0x2f7d32 }),
+      bamboo: new THREE.MeshLambertMaterial({ color: 0x7cb518 }),
+      leaf: new THREE.MeshLambertMaterial({ color: 0x2d6a4f }),
+      leafLight: new THREE.MeshLambertMaterial({ color: 0x4ea86f }),
+      puddle: new THREE.MeshPhongMaterial({ color: 0x3a86a8, shininess: 120, transparent: true, opacity: 0.85, specular: 0xe0f7ff }),
+      coconutBrown: new THREE.MeshLambertMaterial({ color: 0x6c4627 }),
+      coconutGreen: new THREE.MeshLambertMaterial({ color: 0x6a994e }),
       bananaYellow: new THREE.MeshLambertMaterial({ color: 0xffd60a }),
-      tileRoof: new THREE.MeshLambertMaterial({ color: 0xc85a32, flatShading: true }),
-      houseWall: new THREE.MeshLambertMaterial({ color: 0xfff3d6 }),
-      lampGlow: new THREE.MeshBasicMaterial({ color: 0xffd166 }),
-      lampPool: new THREE.MeshBasicMaterial({ color: 0xffbe0b, transparent: true, opacity: 0.0, depthWrite: false }),
+      tileRoof: new THREE.MeshLambertMaterial({ color: TEX.tileRoof ? 0xffffff : 0xc85a32, map: TEX.tileRoof }),
+      houseWall: new THREE.MeshLambertMaterial({ color: TEX.houseWall ? 0xffffff : 0xfff3d6, map: TEX.houseWall }),
+      lampGlow: new THREE.MeshBasicMaterial({ color: 0xffe296 }),
+      lampPool: new THREE.MeshBasicMaterial({
+        color: 0xffffff,
+        map: TEX.lampPool,
+        transparent: true,
+        opacity: 0.0,
+        depthWrite: false
+      }),
       windowLit: new THREE.MeshBasicMaterial({ color: 0xffe599 }),
-      goldCoco: new THREE.MeshPhongMaterial({ color: 0xffb703, emissive: 0x553300, shininess: 95, flatShading: true }),
+      goldCoco: new THREE.MeshPhongMaterial({ color: 0xffb703, emissive: 0x663d00, shininess: 110, specular: 0xfff3b0 }),
       autoYellow: new THREE.MeshLambertMaterial({ color: 0xffbe0b }),
       autoBlack: new THREE.MeshLambertMaterial({ color: 0x252422 }),
-      glass: new THREE.MeshPhongMaterial({ color: 0x90e0ef, shininess: 85 }),
+      glass: new THREE.MeshPhongMaterial({ color: 0x90e0ef, shininess: 110, specular: 0xffffff }),
       busRed: new THREE.MeshLambertMaterial({ color: 0xd62828 }),
       busCream: new THREE.MeshLambertMaterial({ color: 0xf7ede2 }),
       cowBody: new THREE.MeshLambertMaterial({ color: 0xede0d4 }),
@@ -2009,14 +2206,14 @@
       bannerPink: new THREE.MeshLambertMaterial({ color: 0xff006e }),
       bannerGold: new THREE.MeshLambertMaterial({ color: 0xffbe0b }),
       bannerTeal: new THREE.MeshLambertMaterial({ color: 0x06d6a0 }),
-      thatch: new THREE.MeshLambertMaterial({ color: 0xc9a259, flatShading: true }),
+      thatch: new THREE.MeshLambertMaterial({ color: 0xc9a259 }),
       wheel: new THREE.MeshLambertMaterial({ color: 0x2b2d42 }),
       white: new THREE.MeshLambertMaterial({ color: 0xffffff }),
-      cloudMat: new THREE.MeshLambertMaterial({ color: 0xffffff, flatShading: true, fog: false }),
+      cloudMat: new THREE.MeshLambertMaterial({ color: 0xffffff, fog: false, transparent: true, opacity: 0.9 }),
       egretBeak: new THREE.MeshLambertMaterial({ color: 0xff9f1c }),
-      hillNear: new THREE.MeshLambertMaterial({ color: 0x3a7d5c, flatShading: true }),
-      hillFar: new THREE.MeshLambertMaterial({ color: 0x528984, flatShading: true }),
-      bougainvillea: new THREE.MeshLambertMaterial({ color: 0xe53888, flatShading: true }),
+      hillNear: new THREE.MeshLambertMaterial({ color: 0x336f52 }),
+      hillFar: new THREE.MeshLambertMaterial({ color: 0x4c7c7d }),
+      bougainvillea: new THREE.MeshLambertMaterial({ color: 0xe53888 }),
       lotusLeaf: new THREE.MeshLambertMaterial({ color: 0x40916c }),
       elephantGrey: new THREE.MeshLambertMaterial({ color: 0x59595e }),
       copperRoof: new THREE.MeshLambertMaterial({ color: 0x8d5524 }),
@@ -2026,17 +2223,19 @@
       flOrange: new THREE.MeshLambertMaterial({ color: 0xfb8500 }),
       flWhite: new THREE.MeshLambertMaterial({ color: 0xffffff }),
       flYellow: new THREE.MeshLambertMaterial({ color: 0xffd60a }),
-      flRed: new THREE.MeshLambertMaterial({ color: 0xe63946 })
+      flRed: new THREE.MeshLambertMaterial({ color: 0xe63946 }),
+      mouthRed: new THREE.MeshLambertMaterial({ color: 0x7c2e28 })
     };
 
     const GEO = {
       box: new THREE.BoxGeometry(1, 1, 1),
-      cyl: new THREE.CylinderGeometry(0.5, 0.5, 1, 10),
-      cone: new THREE.ConeGeometry(0.5, 1, 8),
+      cyl: new THREE.CylinderGeometry(0.5, 0.5, 1, 12),
+      cone: new THREE.ConeGeometry(0.5, 1, 10),
       pyramid: new THREE.ConeGeometry(0.72, 1, 4),
-      sphere: new THREE.DodecahedronGeometry(0.5, 1),
+      sphere: THREE.SphereGeometry ? new THREE.SphereGeometry(0.5, 14, 10) : new THREE.DodecahedronGeometry(0.5, 1),
       torus: new THREE.TorusGeometry(0.45, 0.12, 8, 16),
-      bigRing: new THREE.TorusGeometry(1.45, 0.11, 8, 20)
+      bigRing: new THREE.TorusGeometry(1.45, 0.11, 8, 20),
+      plane: THREE.PlaneGeometry ? new THREE.PlaneGeometry(1, 1) : new THREE.BoxGeometry(1, 1, 0.01)
     };
 
     function part(geo, mat, sx, sy, sz, px = 0, py = 0, pz = 0, castShadow = true) {
@@ -2086,13 +2285,15 @@
 
     function createVillageLampPost(side = 1) {
       const g = new THREE.Group();
-      const post = part(GEO.cyl, MAT.autoBlack, 0.13, 3.5, 0.13, 0, 1.75, 0);
-      const arm = part(GEO.box, MAT.autoBlack, 0.85, 0.09, 0.09, -side * 0.38, 3.45, 0, false);
-      const cap = part(GEO.cone, MAT.copperRoof, 0.44, 0.24, 0.44, -side * 0.75, 3.42, 0, false);
-      const bulb = part(GEO.sphere, MAT.lampGlow, 0.28, 0.32, 0.28, -side * 0.75, 3.22, 0, false);
-      // Warm light pool cast onto the red-soil shoulder & tar road at dusk/night!
-      const pool = part(GEO.cyl, MAT.lampPool, 3.2, 0.02, 3.2, -side * 0.85, 0.05, 0, false);
-      g.add(post, arm, cap, bulb, pool);
+      const post = part(GEO.cyl, MAT.autoBlack, 0.12, 3.55, 0.12, 0, 1.78, 0);
+      const base = part(GEO.cyl, MAT.autoBlack, 0.28, 0.22, 0.28, 0, 0.11, 0);
+      const arm = part(GEO.box, MAT.autoBlack, 0.92, 0.08, 0.08, -side * 0.42, 3.5, 0, false);
+      const cap = part(GEO.cone, MAT.copperRoof, 0.48, 0.24, 0.48, -side * 0.82, 3.46, 0, false);
+      const bulb = part(GEO.sphere, MAT.lampGlow, 0.26, 0.28, 0.26, -side * 0.82, 3.26, 0, false);
+      // Soft radial gradient light pool on the ground instead of a hard flat polygon!
+      const pool = part(GEO.plane, MAT.lampPool, 5.8, 5.8, 1, -side * 1.15, 0.055, 0, false);
+      pool.rotation.x = -Math.PI / 2;
+      g.add(base, post, arm, cap, bulb, pool);
       return g;
     }
 
@@ -2275,12 +2476,19 @@
       return null;
     })();
 
-    // Glowing Celestial Disc (Sun by Day/Sunset, Moon with Corona at Night)
+    // Glowing Celestial Disc (Sun by Day/Sunset, Moon with Soft Corona at Night)
     const celestialGroup = new THREE.Group();
-    const celestialCoreMat = new THREE.MeshBasicMaterial({ color: 0xfff3b0, fog: false });
-    const celestialHaloMat = new THREE.MeshBasicMaterial({ color: 0xffd166, transparent: true, opacity: 0.28, fog: false });
-    const celestialCore = part(GEO.sphere, celestialCoreMat, 14, 14, 2, 0, 0, 0, false);
-    const celestialHalo = part(GEO.sphere, celestialHaloMat, 25, 25, 1.5, 0, 0, -1, false);
+    const celestialCoreMat = new THREE.MeshBasicMaterial({ color: 0xfff8d6, fog: false });
+    const celestialHaloMat = new THREE.MeshBasicMaterial({
+      color: 0xffd166,
+      map: TEX.glowHalo,
+      transparent: true,
+      opacity: TEX.glowHalo ? 0.92 : 0.28,
+      depthWrite: false,
+      fog: false
+    });
+    const celestialCore = part(GEO.sphere, celestialCoreMat, 12.5, 12.5, 1.5, 0, 0, 0, false);
+    const celestialHalo = part(GEO.plane, celestialHaloMat, 54, 54, 1, 0, 0, -2, false);
     celestialGroup.add(celestialHalo, celestialCore);
     celestialGroup.position.set(42, 54, -218);
     scene.add(celestialGroup);
@@ -2325,13 +2533,17 @@
       clouds.push({ group: cg, speed: 1.1 + (i % 3) * 0.45 });
     }
 
+    // Rolling Layered Western Ghats Mountain Ridges (smooth natural silhouettes)
     const horizonGroup = new THREE.Group();
-    for (let i = 0; i < 13; i++) {
-      const hx = -120 + i * 20;
-      horizonGroup.add(
-        part(GEO.cone, MAT.hillFar, 34 + (i % 3) * 10, 26 + (i % 4) * 7, 28, hx, 11, -210, false),
-        part(GEO.cone, MAT.hillNear, 26 + (i % 2) * 9, 17 + (i % 3) * 5, 24, hx + 9, 7, -188, false)
-      );
+    for (let i = 0; i < 16; i++) {
+      const hx = -160 + i * 22;
+      const farH = 18 + Math.sin(i * 0.9) * 8 + Math.cos(i * 1.7) * 5;
+      const farW = 46 + (i % 3) * 14;
+      const farHill = part(GEO.sphere, MAT.hillFar, farW, farH * 2.1, 34, hx, -4, -212, false);
+      const nearH = 12 + Math.cos(i * 1.1) * 5 + Math.sin(i * 2.3) * 3;
+      const nearW = 38 + (i % 2) * 14;
+      const nearHill = part(GEO.sphere, MAT.hillNear, nearW, nearH * 2.0, 28, hx + 11, -3, -186, false);
+      horizonGroup.add(farHill, nearHill);
     }
     scene.add(horizonGroup);
 
@@ -2482,47 +2694,74 @@
       const bodyPivot = new THREE.Group();
       root.add(bodyPivot);
 
-      const shirtMesh = part(GEO.box, MAT.shirtDynamic, 0.66, 0.74, 0.38, 0, 1.35, 0);
-      const collar = part(GEO.box, MAT.munduDynamic, 0.34, 0.12, 0.4, 0, 1.71, 0.01);
-      bodyPivot.add(shirtMesh, collar);
+      // Rounded athletic torso (shirt) + collar + rolled sleeve detail
+      const shirtMesh = part(GEO.cyl, MAT.shirtDynamic, 0.64, 0.72, 0.42, 0, 1.34, 0);
+      const shoulderCap = part(GEO.sphere, MAT.shirtDynamic, 0.72, 0.24, 0.44, 0, 1.66, 0);
+      const collar = part(GEO.cyl, MAT.munduDynamic, 0.34, 0.1, 0.34, 0, 1.72, 0.02);
+      const placket = part(GEO.box, MAT.borderDynamic, 0.06, 0.36, 0.03, 0, 1.5, 0.21, false);
+      bodyPivot.add(shirtMesh, shoulderCap, collar, placket);
 
+      // Folded Mundu (madakki kuthiya mundu with draped pleat & golden kasavu kara)
       const munduGroup = new THREE.Group();
       munduGroup.position.set(0, 0.88, 0);
       munduGroup.add(
-        part(GEO.box, MAT.munduDynamic, 0.7, 0.44, 0.44, 0, 0, 0),
-        part(GEO.box, MAT.munduDynamic, 0.73, 0.12, 0.47, 0, 0.16, 0.01),
-        part(GEO.box, MAT.borderDynamic, 0.72, 0.08, 0.45, 0, -0.19, 0),
-        part(GEO.box, MAT.borderDynamic, 0.08, 0.44, 0.46, 0.22, 0, 0)
+        part(GEO.cyl, MAT.munduDynamic, 0.72, 0.44, 0.48, 0, 0, 0),
+        part(GEO.cyl, MAT.munduDynamic, 0.76, 0.11, 0.51, 0, 0.17, 0.01),
+        part(GEO.cyl, MAT.borderDynamic, 0.74, 0.075, 0.49, 0, -0.18, 0),
+        part(GEO.box, MAT.borderDynamic, 0.075, 0.44, 0.06, 0.14, 0, 0.22),
+        part(GEO.box, MAT.munduDynamic, 0.18, 0.42, 0.07, 0.04, 0, 0.21)
       );
       bodyPivot.add(munduGroup);
 
+      // Expressive rounded head with neck, ears, sclera/iris/catchlight eyes, brows, nose & smile!
       const headGroup = new THREE.Group();
-      headGroup.position.set(0, 2.02, 0);
+      headGroup.position.set(0, 2.04, 0);
       headGroup.add(
-        part(GEO.sphere, MAT.skin, 0.56, 0.58, 0.56, 0, 0, 0),
-        part(GEO.sphere, MAT.hair, 0.6, 0.42, 0.6, 0, 0.15, -0.03),
-        part(GEO.box, MAT.autoBlack, 0.07, 0.07, 0.05, -0.11, 0.02, 0.26, false),
-        part(GEO.box, MAT.autoBlack, 0.07, 0.07, 0.05, 0.11, 0.02, 0.26, false)
+        part(GEO.cyl, MAT.skinDark, 0.22, 0.2, 0.22, 0, -0.28, 0, false),
+        part(GEO.sphere, MAT.skin, 0.56, 0.6, 0.54, 0, 0, 0),
+        part(GEO.sphere, MAT.skin, 0.12, 0.16, 0.09, -0.28, -0.02, -0.01, false),
+        part(GEO.sphere, MAT.skin, 0.12, 0.16, 0.09, 0.28, -0.02, -0.01, false),
+        // Eyes (white sclera + dark iris + bright specular glint)
+        part(GEO.sphere, MAT.white, 0.11, 0.1, 0.06, -0.105, 0.035, 0.245, false),
+        part(GEO.sphere, MAT.white, 0.11, 0.1, 0.06, 0.105, 0.035, 0.245, false),
+        part(GEO.sphere, MAT.autoBlack, 0.062, 0.066, 0.05, -0.102, 0.035, 0.268, false),
+        part(GEO.sphere, MAT.autoBlack, 0.062, 0.066, 0.05, 0.102, 0.035, 0.268, false),
+        part(GEO.sphere, MAT.white, 0.022, 0.022, 0.02, -0.088, 0.052, 0.288, false),
+        part(GEO.sphere, MAT.white, 0.022, 0.022, 0.02, 0.116, 0.052, 0.288, false),
+        // Eyebrows
+        part(GEO.box, MAT.hair, 0.1, 0.028, 0.03, -0.105, 0.11, 0.255, false),
+        part(GEO.box, MAT.hair, 0.1, 0.028, 0.03, 0.105, 0.11, 0.255, false),
+        // Subtle nose & warm cheerful smile
+        part(GEO.sphere, MAT.skinDark, 0.075, 0.08, 0.085, 0, -0.035, 0.275, false),
+        part(GEO.box, MAT.mouthRed, 0.15, 0.036, 0.04, 0, -0.125, 0.245, false),
+        part(GEO.box, MAT.white, 0.11, 0.018, 0.035, 0, -0.115, 0.25, false),
+        // Sculpted hair cap
+        part(GEO.sphere, MAT.hair, 0.6, 0.42, 0.58, 0, 0.14, -0.04)
       );
-      const boyHair = part(GEO.box, MAT.hair, 0.46, 0.16, 0.36, 0, 0.28, 0.08);
+      const boyHair = new THREE.Group();
+      boyHair.add(
+        part(GEO.sphere, MAT.hair, 0.52, 0.24, 0.42, 0, 0.24, 0.06, false),
+        part(GEO.sphere, MAT.hair, 0.24, 0.16, 0.22, -0.14, 0.22, 0.18, false)
+      );
       const girlHairGroup = new THREE.Group();
       girlHairGroup.add(
-        part(GEO.sphere, MAT.hair, 0.34, 0.34, 0.34, 0, -0.02, -0.3),
-        part(GEO.box, MAT.hair, 0.14, 0.45, 0.14, 0, -0.28, -0.32),
-        part(GEO.torus, MAT.jasmine, 0.42, 0.42, 0.42, 0, 0.02, -0.27, false)
+        part(GEO.sphere, MAT.hair, 0.34, 0.34, 0.34, 0, -0.02, -0.28),
+        part(GEO.cyl, MAT.hair, 0.14, 0.44, 0.14, 0, -0.28, -0.32),
+        part(GEO.torus, MAT.jasmine, 0.42, 0.42, 0.42, 0, 0.02, -0.26, false)
       );
       // Captain thorthu headband & Dancer golden bindi
-      const headband = part(GEO.cyl, MAT.mundu, 0.61, 0.11, 0.61, 0, 0.12, 0, false);
-      const bindi = part(GEO.sphere, MAT.goldCoco, 0.08, 0.08, 0.06, 0, 0.08, 0.27, false);
+      const headband = part(GEO.cyl, MAT.mundu, 0.6, 0.095, 0.58, 0, 0.14, 0, false);
+      const bindi = part(GEO.sphere, MAT.goldCoco, 0.068, 0.068, 0.045, 0, 0.095, 0.268, false);
       headGroup.add(boyHair, girlHairGroup, headband, bindi);
       bodyPivot.add(headGroup);
 
       function makeArm(side) {
         const pivot = new THREE.Group();
-        pivot.position.set(side * 0.45, 1.65, 0);
-        const sleeve = part(GEO.box, MAT.shirtDynamic, 0.22, 0.26, 0.24, 0, -0.11, 0);
-        const forearm = part(GEO.cyl, MAT.skin, 0.17, 0.46, 0.17, 0, -0.38, 0);
-        pivot.add(sleeve, forearm);
+        pivot.position.set(side * 0.44, 1.64, 0);
+        const sleeve = part(GEO.cyl, MAT.shirtDynamic, 0.22, 0.26, 0.22, 0, -0.11, 0);
+        const forearm = part(GEO.cyl, MAT.skin, 0.165, 0.42, 0.165, 0, -0.35, 0);
+        const hand = part(GEO.sphere, MAT.skin, 0.18, 0.18, 0.18, 0, -0.58, 0, false);
+        pivot.add(sleeve, forearm, hand);
         return { pivot, sleeve };
       }
       const armL = makeArm(-1);
@@ -2534,7 +2773,8 @@
         pivot.position.set(side * 0.19, 0.72, 0);
         pivot.add(
           part(GEO.cyl, MAT.skin, 0.19, 0.56, 0.19, 0, -0.32, 0),
-          part(GEO.box, MAT.sandal, 0.22, 0.11, 0.36, 0, -0.64, 0.05)
+          part(GEO.box, MAT.sandal, 0.22, 0.09, 0.36, 0, -0.64, 0.05),
+          part(GEO.box, MAT.woodDark, 0.21, 0.045, 0.12, 0, -0.58, 0.06, false)
         );
         return pivot;
       }
@@ -4517,8 +4757,8 @@
 
       const showLamps = forceMonsoon || (smooth < 0.5 ? A.lamps : B.lamps);
       MAT.windowLit.color.setHex(showLamps ? 0xffe599 : 0x5c6b73);
-      MAT.lampGlow.color.setHex(showLamps ? 0xffd166 : 0xb0a890);
-      MAT.lampPool.opacity = showLamps ? 0.22 : 0.0;
+      MAT.lampGlow.color.setHex(showLamps ? 0xffe296 : 0xb0a890);
+      MAT.lampPool.opacity = showLamps ? 0.58 : 0.0;
 
       const showFireflies = !forceMonsoon && ((idxA === 2 && smooth < 0.85) || (idxB === 2 && smooth > 0.25));
       for (let i = 0; i < fireflies.length; i++) {
@@ -4969,8 +5209,8 @@
 
     function updateCamera(dt) {
       if (state.mode === 'menu') {
-        camera.position.set(0, 2.7, 6.4);
-        camera.lookAt(0, 1.5, 1.5);
+        camera.position.set(0, 2.35, 7.6);
+        camera.lookAt(0, 1.55, 0.5);
         return;
       }
       if (state.bonusStage === 'chaya') {
