@@ -90,22 +90,46 @@
       align-items: center;
     }
     .pill {
-      background: rgba(22, 35, 28, 0.8);
+      background: linear-gradient(180deg, rgba(26, 43, 34, 0.86), rgba(16, 28, 22, 0.88));
       color: #fff;
-      backdrop-filter: blur(8px);
-      padding: 0.35rem 0.72rem;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      padding: 0.36rem 0.76rem;
       border-radius: 999px;
       font-weight: 800;
       font-size: clamp(0.8rem, 2.1vw, 0.98rem);
       display: inline-flex;
       align-items: center;
       gap: 0.32rem;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.18);
-      border: 1.5px solid rgba(255,255,255,0.18);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.22), inset 0 1px 0 rgba(255,255,255,0.16);
+      border: 1.5px solid rgba(255,255,255,0.2);
     }
     .pill .val { font-variant-numeric: tabular-nums; }
-    .pill.gold { border-color: rgba(255, 183, 3, 0.65); color: #ffe169; }
-    .pill.bonus-pill { border-color: rgba(6, 214, 160, 0.75); color: #a8ffdf; }
+    .pill.gold { border-color: rgba(255, 183, 3, 0.75); color: #ffe169; }
+    .pill.bonus-pill { border-color: rgba(6, 214, 160, 0.78); color: #a8ffdf; }
+    .pill.speed-pill { border-color: rgba(144, 224, 239, 0.55); color: #caf0f8; font-size: clamp(0.76rem, 1.9vw, 0.9rem); }
+    .pill.combo-pill {
+      background: linear-gradient(135deg, rgba(224, 122, 0, 0.92), rgba(188, 57, 8, 0.92));
+      border-color: #ffe169;
+      color: #fffdf0;
+      box-shadow: 0 0 18px rgba(255, 183, 3, 0.45);
+    }
+    .pill.combo-pill.fever {
+      background: linear-gradient(135deg, #ff006e, #fb8500);
+      animation: pulseWarn 0.38s infinite alternate;
+    }
+    .combo-mini-bar {
+      width: 36px;
+      height: 6px;
+      background: rgba(0,0,0,0.32);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .combo-mini-fill {
+      height: 100%;
+      background: #ffe169;
+      width: 100%;
+    }
     .pill.stumble-warn {
       background: rgba(188, 71, 73, 0.92);
       border-color: #ffd166;
@@ -368,28 +392,46 @@
     .title-card {
       text-align: center;
       pointer-events: auto;
-      background: linear-gradient(180deg, rgba(255,248,235,0.93), rgba(255,240,210,0.89));
-      padding: 0.8rem 1.5rem;
-      border-radius: 24px;
+      background: linear-gradient(180deg, rgba(255,251,240,0.95), rgba(255,238,199,0.9));
+      padding: 0.88rem 1.75rem;
+      border-radius: 26px;
       border: 3px solid var(--gold);
-      box-shadow: var(--shadow);
+      box-shadow: 0 14px 36px rgba(15, 30, 20, 0.32), 0 0 0 4px rgba(255, 183, 3, 0.22);
       max-width: 92vw;
+      backdrop-filter: blur(10px);
+      animation: titleFloat 3.6s ease-in-out infinite;
+    }
+    @keyframes titleFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+    .title-eyebrow {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #9c5200;
+      background: rgba(255, 183, 3, 0.24);
+      padding: 0.18rem 0.65rem;
+      border-radius: 999px;
+      margin-bottom: 0.2rem;
     }
     .title-card h1 {
-      font-size: clamp(1.9rem, 5.8vw, 3.1rem);
-      color: #1b4332;
+      font-size: clamp(2rem, 5.8vw, 3.25rem);
+      color: #143d2b;
       letter-spacing: -0.02em;
-      text-shadow: 0 2px 0 #ffe169;
+      text-shadow: 0 2px 0 #ffe169, 0 5px 14px rgba(255, 183, 3, 0.28);
     }
     .title-card p {
-      margin: 0.18rem 0 0;
+      margin: 0.2rem 0 0;
       font-weight: 700;
       color: #7f4f24;
       font-size: clamp(0.82rem, 2.1vw, 0.98rem);
     }
     .start-footer {
       width: 100%;
-      max-width: 580px;
+      max-width: 600px;
       display: flex;
       flex-direction: column;
       gap: 0.58rem;
@@ -399,12 +441,14 @@
     .char-picker {
       display: flex;
       gap: 0.35rem;
-      background: rgba(22, 35, 28, 0.84);
-      padding: 0.32rem;
+      background: rgba(18, 32, 24, 0.86);
+      padding: 0.34rem;
       border-radius: 999px;
-      backdrop-filter: blur(8px);
+      backdrop-filter: blur(10px);
+      border: 1.5px solid rgba(255,255,255,0.16);
       flex-wrap: wrap;
       justify-content: center;
+      box-shadow: 0 8px 22px rgba(0,0,0,0.24);
     }
     .char-btn {
       background: transparent;
@@ -414,29 +458,33 @@
       font-size: 0.88rem;
     }
     .char-btn.active {
-      background: var(--gold);
+      background: linear-gradient(180deg, #ffd166, #ffb703);
       color: #1f2421;
+      box-shadow: 0 2px 8px rgba(255, 183, 3, 0.45);
     }
     .btn-primary {
-      background: linear-gradient(180deg, #ffb703, #fb8500);
-      color: #1f2421;
-      font-size: clamp(1.12rem, 3vw, 1.35rem);
-      padding: 0.8rem 2.3rem;
+      background: linear-gradient(180deg, #ffd166 0%, #ffb703 45%, #fb8500 100%);
+      color: #1b241e;
+      font-size: clamp(1.14rem, 3vw, 1.38rem);
+      font-weight: 900;
+      padding: 0.82rem 2.4rem;
       border-radius: 999px;
-      box-shadow: 0 6px 0 #c35f00, 0 12px 24px rgba(0,0,0,0.28);
-      width: min(100%, 300px);
-      letter-spacing: 0.02em;
+      box-shadow: 0 6px 0 #b85600, 0 14px 28px rgba(0,0,0,0.34), inset 0 2px 0 rgba(255,255,255,0.55);
+      width: min(100%, 305px);
+      letter-spacing: 0.03em;
     }
-    .btn-primary:hover { filter: brightness(1.05); }
+    .btn-primary:hover { filter: brightness(1.06); transform: translateY(-1px); }
     .btn-secondary {
       position: relative;
-      background: var(--cream);
+      background: rgba(255, 248, 235, 0.95);
       color: #1b4332;
-      padding: 0.52rem 0.95rem;
+      padding: 0.52rem 0.98rem;
       border: 2px solid #2d6a4f;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.14);
+      box-shadow: 0 5px 14px rgba(0,0,0,0.18);
       font-size: 0.88rem;
+      backdrop-filter: blur(6px);
     }
+    .btn-secondary:hover { background: #fff; transform: translateY(-1px); }
     .badge-dot {
       display: inline-block;
       width: 9px;
@@ -970,6 +1018,52 @@
       flex-wrap: wrap;
       border: 2px solid var(--gold);
     }
+
+    /* Pre-pooled GPU Floating Score Popups & Fever Edge Vignette */
+    #fx-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9;
+      overflow: hidden;
+    }
+    #fever-vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 8;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      box-shadow: inset 0 0 65px rgba(255, 183, 3, 0.52), inset 0 0 18px rgba(255, 0, 110, 0.28);
+    }
+    #fever-vignette.active { opacity: 1; }
+    .float-pop {
+      position: absolute;
+      left: 50%;
+      top: 46%;
+      transform: translate(-50%, -50%) scale(0.7);
+      opacity: 0;
+      font-weight: 900;
+      font-size: clamp(1rem, 2.8vw, 1.32rem);
+      padding: 0.28rem 0.82rem;
+      border-radius: 999px;
+      color: #fffdf5;
+      background: rgba(20, 35, 26, 0.85);
+      border: 2px solid #ffd166;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.45);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.28);
+      white-space: nowrap;
+      will-change: transform, opacity;
+    }
+    .float-pop.show {
+      animation: floatUpPop 0.92s cubic-bezier(0.18, 0.88, 0.32, 1) forwards;
+    }
+    @keyframes floatUpPop {
+      0%   { opacity: 0; transform: translate(calc(-50% + var(--dx, 0px)), 8px) scale(0.65); }
+      20%  { opacity: 1; transform: translate(calc(-50% + var(--dx, 0px)), -18px) scale(1.08); }
+      75%  { opacity: 1; transform: translate(calc(-50% + var(--dx, 0px)), -54px) scale(1.0); }
+      100% { opacity: 0; transform: translate(calc(-50% + var(--dx, 0px)), -78px) scale(0.92); }
+    }
   </style>
   <script type="importmap">
   {
@@ -981,6 +1075,17 @@
 </head>
 <body>
   <canvas id="game-canvas" aria-label="Kerala Run 3D game viewport"></canvas>
+  <div id="fever-vignette" aria-hidden="true"></div>
+  <div id="fx-layer" aria-hidden="true">
+    <div class="float-pop"></div>
+    <div class="float-pop"></div>
+    <div class="float-pop"></div>
+    <div class="float-pop"></div>
+    <div class="float-pop"></div>
+    <div class="float-pop"></div>
+    <div class="float-pop"></div>
+    <div class="float-pop"></div>
+  </div>
 
   <!-- Live Gameplay HUD -->
   <div id="hud" hidden>
@@ -990,12 +1095,15 @@
           <div class="pill" title="Score">🏆 <span class="val" id="hud-score">0</span><span id="hud-mult" hidden style="color:#ffb703;margin-left:2px;">2×</span></div>
           <div class="pill" title="Distance">📍 <span><span class="val" id="hud-dist">0</span>m</span></div>
           <div class="pill gold" title="Golden Coconuts">🥥 <span class="val" id="hud-coco">0</span></div>
+          <div class="pill combo-pill" id="hud-combo" hidden>🔥 <span id="hud-combo-txt">2×</span><div class="combo-mini-bar"><div class="combo-mini-fill" id="hud-combo-fill"></div></div></div>
           <div class="pill bonus-pill" id="hud-next-bonus" title="Next Bonus Stage">🎉 <span>Bonus: <span class="val" id="hud-bonus-m">500</span>m</span></div>
           <div class="pill rival-pill" id="hud-rival" title="Live Leaderboard Target">📈 <span id="hud-rival-txt">#12</span></div>
+          <div class="pill speed-pill" title="Runner Speed">⚡ <span><span class="val" id="hud-speed">60</span> km/h</span></div>
           <div class="pill" id="hud-cycle" title="Time &amp; Weather">☀️ Day</div>
           <div class="pill stumble-warn" id="hud-stumble" hidden>⚠️ <span>Careful! <span class="val" id="hud-stumble-t">5.0</span>s</span></div>
         </div>
         <div class="hud-controls">
+          <button type="button" class="icon-btn" id="btn-hud-cam" aria-label="Switch camera angle" title="Camera Angle (C)">🎥</button>
           <button type="button" class="icon-btn" id="btn-hud-mute" aria-label="Toggle sound">🔊</button>
           <button type="button" class="icon-btn" id="btn-hud-pause" aria-label="Pause game">⏸</button>
         </div>
@@ -1071,6 +1179,7 @@
       </div>
 
       <div class="title-card">
+        <span class="title-eyebrow">✨ God's Own Country Edition ✨</span>
         <h1>🌴 KERALA RUN</h1>
         <p>Dash through village lanes, paddy fields, backwaters &amp; festivals!</p>
       </div>
@@ -1661,11 +1770,13 @@
         osc.stop(now + 0.21);
       }
 
-      function sfxCoin() {
+      function sfxCoin(combo = 1) {
         const c = ensure();
         if (!c) return;
         const now = c.currentTime;
-        for (const [idx, freq] of [[0, 784], [1, 1174.66]]) {
+        // Musical ascending pitch shimmer as combo chain grows!
+        const pitchScale = 1 + Math.min(18, Math.max(0, combo - 1)) * 0.026;
+        for (const [idx, freq] of [[0, 784 * pitchScale], [1, 1174.66 * pitchScale]]) {
           const o = c.createOscillator();
           const g = c.createGain();
           o.type = 'sine';
@@ -1677,6 +1788,24 @@
           o.start(now + idx * 0.042);
           o.stop(now + idx * 0.042 + 0.14);
         }
+      }
+
+      function sfxNearMiss() {
+        const c = ensure();
+        if (!c) return;
+        const now = c.currentTime;
+        const o = c.createOscillator();
+        const g = c.createGain();
+        o.type = 'triangle';
+        o.frequency.setValueAtTime(420, now);
+        o.frequency.exponentialRampToValueAtTime(980, now + 0.11);
+        o.frequency.exponentialRampToValueAtTime(1320, now + 0.19);
+        g.gain.setValueAtTime(0.09, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.21);
+        o.connect(g);
+        g.connect(c.destination);
+        o.start(now);
+        o.stop(now + 0.22);
       }
 
       function sfxJump() {
@@ -1787,7 +1916,7 @@
         }
       }
 
-      return { ensure, update, setRainLevel, sfxCoin, sfxJump, sfxSlide, sfxPowerup, sfxStumble, sfxCrash };
+      return { ensure, update, setRainLevel, sfxCoin, sfxNearMiss, sfxJump, sfxSlide, sfxPowerup, sfxStumble, sfxCrash };
     })();
 
     // =========================================================================
@@ -1796,6 +1925,10 @@
     const canvas = document.getElementById('game-canvas');
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
     renderer.outputColorSpace = THREE.SRGBColorSpace;
+    if (THREE.ACESFilmicToneMapping !== undefined) {
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.06;
+    }
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
@@ -1808,9 +1941,9 @@
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x88d4f2);
-    scene.fog = new THREE.Fog(0x9be0f7, 68, 210);
+    scene.fog = new THREE.Fog(0x9be0f7, 74, 222);
 
-    const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.2, 260);
+    const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.2, 320);
     camera.position.set(0, 5.2, 8.6);
 
     const hemiLight = new THREE.HemisphereLight(0xfff8e7, 0x5c8048, 1.05);
@@ -1851,20 +1984,21 @@
       sandal: new THREE.MeshLambertMaterial({ color: 0x4a2c18 }),
       wood: new THREE.MeshLambertMaterial({ color: 0x7f4f24 }),
       woodDark: new THREE.MeshLambertMaterial({ color: 0x582f0e }),
-      palmTrunk: new THREE.MeshLambertMaterial({ color: 0x8d6e53 }),
-      palmLeaf: new THREE.MeshLambertMaterial({ color: 0x388e3c }),
+      palmTrunk: new THREE.MeshLambertMaterial({ color: 0x8d6e53, flatShading: true }),
+      palmLeaf: new THREE.MeshLambertMaterial({ color: 0x388e3c, flatShading: true }),
       bamboo: new THREE.MeshLambertMaterial({ color: 0x80b918 }),
-      leaf: new THREE.MeshLambertMaterial({ color: 0x2d6a4f }),
-      leafLight: new THREE.MeshLambertMaterial({ color: 0x52b788 }),
+      leaf: new THREE.MeshLambertMaterial({ color: 0x2d6a4f, flatShading: true }),
+      leafLight: new THREE.MeshLambertMaterial({ color: 0x52b788, flatShading: true }),
       puddle: new THREE.MeshPhongMaterial({ color: 0x3a86a8, shininess: 95, transparent: true, opacity: 0.85 }),
-      coconutBrown: new THREE.MeshLambertMaterial({ color: 0x6c4627 }),
-      coconutGreen: new THREE.MeshLambertMaterial({ color: 0x6a994e }),
+      coconutBrown: new THREE.MeshLambertMaterial({ color: 0x6c4627, flatShading: true }),
+      coconutGreen: new THREE.MeshLambertMaterial({ color: 0x6a994e, flatShading: true }),
       bananaYellow: new THREE.MeshLambertMaterial({ color: 0xffd60a }),
-      tileRoof: new THREE.MeshLambertMaterial({ color: 0xc85a32 }),
+      tileRoof: new THREE.MeshLambertMaterial({ color: 0xc85a32, flatShading: true }),
       houseWall: new THREE.MeshLambertMaterial({ color: 0xfff3d6 }),
       lampGlow: new THREE.MeshBasicMaterial({ color: 0xffd166 }),
+      lampPool: new THREE.MeshBasicMaterial({ color: 0xffbe0b, transparent: true, opacity: 0.0, depthWrite: false }),
       windowLit: new THREE.MeshBasicMaterial({ color: 0xffe599 }),
-      goldCoco: new THREE.MeshPhongMaterial({ color: 0xffb703, emissive: 0x553300, shininess: 90 }),
+      goldCoco: new THREE.MeshPhongMaterial({ color: 0xffb703, emissive: 0x553300, shininess: 95, flatShading: true }),
       autoYellow: new THREE.MeshLambertMaterial({ color: 0xffbe0b }),
       autoBlack: new THREE.MeshLambertMaterial({ color: 0x252422 }),
       glass: new THREE.MeshPhongMaterial({ color: 0x90e0ef, shininess: 85 }),
@@ -1875,12 +2009,15 @@
       bannerPink: new THREE.MeshLambertMaterial({ color: 0xff006e }),
       bannerGold: new THREE.MeshLambertMaterial({ color: 0xffbe0b }),
       bannerTeal: new THREE.MeshLambertMaterial({ color: 0x06d6a0 }),
-      thatch: new THREE.MeshLambertMaterial({ color: 0xc9a259 }),
+      thatch: new THREE.MeshLambertMaterial({ color: 0xc9a259, flatShading: true }),
       wheel: new THREE.MeshLambertMaterial({ color: 0x2b2d42 }),
       white: new THREE.MeshLambertMaterial({ color: 0xffffff }),
+      cloudMat: new THREE.MeshLambertMaterial({ color: 0xffffff, flatShading: true, fog: false }),
       egretBeak: new THREE.MeshLambertMaterial({ color: 0xff9f1c }),
-      hillNear: new THREE.MeshLambertMaterial({ color: 0x3a7d5c }),
-      hillFar: new THREE.MeshLambertMaterial({ color: 0x528984 }),
+      hillNear: new THREE.MeshLambertMaterial({ color: 0x3a7d5c, flatShading: true }),
+      hillFar: new THREE.MeshLambertMaterial({ color: 0x528984, flatShading: true }),
+      bougainvillea: new THREE.MeshLambertMaterial({ color: 0xe53888, flatShading: true }),
+      lotusLeaf: new THREE.MeshLambertMaterial({ color: 0x40916c }),
       elephantGrey: new THREE.MeshLambertMaterial({ color: 0x59595e }),
       copperRoof: new THREE.MeshLambertMaterial({ color: 0x8d5524 }),
       shieldBubble: new THREE.MeshBasicMaterial({ color: 0x52b788, transparent: true, opacity: 0.34, wireframe: true }),
@@ -1914,6 +2051,8 @@
     // =========================================================================
     // KERALA VILLAGE SCENERY BUILDERS
     // =========================================================================
+    const palmCrowns = []; // Sway gently in the Kerala breeze
+
     function createCoconutTree(leanDir = 1) {
       const g = new THREE.Group();
       let cx = 0, cy = 0;
@@ -1940,7 +2079,46 @@
         fPivot.add(leaf1, leaf2);
         crown.add(fPivot);
       }
+      palmCrowns.push({ crown, seed: Math.random() * 6.28 });
       g.add(crown);
+      return g;
+    }
+
+    function createVillageLampPost(side = 1) {
+      const g = new THREE.Group();
+      const post = part(GEO.cyl, MAT.autoBlack, 0.13, 3.5, 0.13, 0, 1.75, 0);
+      const arm = part(GEO.box, MAT.autoBlack, 0.85, 0.09, 0.09, -side * 0.38, 3.45, 0, false);
+      const cap = part(GEO.cone, MAT.copperRoof, 0.44, 0.24, 0.44, -side * 0.75, 3.42, 0, false);
+      const bulb = part(GEO.sphere, MAT.lampGlow, 0.28, 0.32, 0.28, -side * 0.75, 3.22, 0, false);
+      // Warm light pool cast onto the red-soil shoulder & tar road at dusk/night!
+      const pool = part(GEO.cyl, MAT.lampPool, 3.2, 0.02, 3.2, -side * 0.85, 0.05, 0, false);
+      g.add(post, arm, cap, bulb, pool);
+      return g;
+    }
+
+    function createBougainvilleaBush() {
+      const g = new THREE.Group();
+      g.add(
+        part(GEO.sphere, MAT.leaf, 1.15, 0.75, 1.05, 0, 0.35, 0, false),
+        part(GEO.sphere, MAT.bougainvillea, 0.68, 0.55, 0.68, -0.22, 0.62, 0.18, false),
+        part(GEO.sphere, MAT.bougainvillea, 0.58, 0.48, 0.58, 0.28, 0.54, -0.14, false),
+        part(GEO.sphere, MAT.flYellow, 0.32, 0.28, 0.32, 0.05, 0.72, 0.05, false)
+      );
+      return g;
+    }
+
+    function createBananaPlant() {
+      const g = new THREE.Group();
+      g.add(part(GEO.cyl, MAT.bamboo, 0.24, 1.55, 0.24, 0, 0.78, 0, false));
+      for (let i = 0; i < 5; i++) {
+        const piv = new THREE.Group();
+        piv.position.set(0, 1.48, 0);
+        piv.rotation.y = (i / 5) * Math.PI * 2 + 0.3;
+        const blade = part(GEO.box, MAT.leafLight, 0.46, 0.04, 1.35, 0, 0.18, 0.65, false);
+        blade.rotation.x = 0.36;
+        piv.add(blade);
+        g.add(piv);
+      }
       return g;
     }
 
@@ -2055,6 +2233,96 @@
         drumProp
       );
       return g;
+    }
+
+    // =========================================================================
+    // STYLIZED GRADIENT SKY DOME, SUN/MOON, STARFIELD & PUFFY CARTOON CLOUDS
+    // =========================================================================
+    const skyUniforms = {
+      uTopColor:    { value: new THREE.Color(0x2b8cbe) },
+      uBottomColor: { value: new THREE.Color(0xbde8f7) }
+    };
+    const skyDome = (() => {
+      if (THREE.ShaderMaterial && THREE.SphereGeometry) {
+        const skyGeo = new THREE.SphereGeometry(245, 20, 14);
+        const skyMat = new THREE.ShaderMaterial({
+          uniforms: skyUniforms,
+          side: THREE.BackSide,
+          depthWrite: false,
+          fog: false,
+          vertexShader: `
+            varying float vH;
+            void main() {
+              vH = clamp((position.y + 20.0) / 165.0, 0.0, 1.0);
+              gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+            }
+          `,
+          fragmentShader: `
+            uniform vec3 uTopColor;
+            uniform vec3 uBottomColor;
+            varying float vH;
+            void main() {
+              vec3 col = mix(uBottomColor, uTopColor, pow(vH, 0.68));
+              gl_FragColor = vec4(col, 1.0);
+            }
+          `
+        });
+        const dome = new THREE.Mesh(skyGeo, skyMat);
+        dome.renderOrder = -2;
+        scene.add(dome);
+        return dome;
+      }
+      return null;
+    })();
+
+    // Glowing Celestial Disc (Sun by Day/Sunset, Moon with Corona at Night)
+    const celestialGroup = new THREE.Group();
+    const celestialCoreMat = new THREE.MeshBasicMaterial({ color: 0xfff3b0, fog: false });
+    const celestialHaloMat = new THREE.MeshBasicMaterial({ color: 0xffd166, transparent: true, opacity: 0.28, fog: false });
+    const celestialCore = part(GEO.sphere, celestialCoreMat, 14, 14, 2, 0, 0, 0, false);
+    const celestialHalo = part(GEO.sphere, celestialHaloMat, 25, 25, 1.5, 0, 0, -1, false);
+    celestialGroup.add(celestialHalo, celestialCore);
+    celestialGroup.position.set(42, 54, -218);
+    scene.add(celestialGroup);
+
+    // Twinkling 3D Starfield for Sunset & Night
+    const starMat = THREE.PointsMaterial
+      ? new THREE.PointsMaterial({ color: 0xfff8e7, size: 1.55, transparent: true, opacity: 0, fog: false, sizeAttenuation: true })
+      : null;
+    const starPoints = (() => {
+      if (!starMat || !THREE.BufferGeometry || !THREE.Float32BufferAttribute || !THREE.Points) return null;
+      const count = 170;
+      const positions = new Float32Array(count * 3);
+      for (let i = 0; i < count; i++) {
+        const theta = Math.random() * Math.PI * 2;
+        const y = 26 + Math.random() * 115;
+        const r = 140 + Math.random() * 85;
+        positions[i * 3]     = Math.cos(theta) * r;
+        positions[i * 3 + 1] = y;
+        positions[i * 3 + 2] = -Math.abs(Math.sin(theta) * r) - 25;
+      }
+      const bGeo = new THREE.BufferGeometry();
+      bGeo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      const pts = new THREE.Points(bGeo, starMat);
+      scene.add(pts);
+      return pts;
+    })();
+
+    // Puffy Drifting Low-Poly Cartoon Clouds
+    const clouds = [];
+    for (let i = 0; i < 10; i++) {
+      const cg = new THREE.Group();
+      cg.add(
+        part(GEO.sphere, MAT.cloudMat, 9.5, 4.2, 5.5, 0, 0, 0, false),
+        part(GEO.sphere, MAT.cloudMat, 6.5, 3.4, 4.5, -4.4, -0.5, 0.4, false),
+        part(GEO.sphere, MAT.cloudMat, 7.0, 3.6, 4.8, 4.5, -0.4, -0.3, false),
+        part(GEO.sphere, MAT.cloudMat, 5.5, 3.2, 4.2, 1.2, 1.5, 0.2, false)
+      );
+      const sc = 0.8 + (i % 3) * 0.35;
+      cg.scale.set(sc, sc, sc);
+      cg.position.set(-115 + i * 26, 30 + (i % 4) * 6.5, -145 - (i % 3) * 24);
+      scene.add(cg);
+      clouds.push({ group: cg, speed: 1.1 + (i % 3) * 0.45 });
     }
 
     const horizonGroup = new THREE.Group();
@@ -2176,6 +2444,19 @@
         const treeR = createCoconutTree(-1);
         treeR.position.set(6.8 + ((index + 1) % 3) * 1.3, 0, 5 - (index % 2) * 6);
         g.add(treeL, treeR);
+
+        // Warm Village Streetlights, Tropical Banana Plants, Bougainvillea & Canal Lotus Pads
+        const lampSide = index % 2 === 0 ? -1 : 1;
+        const lamp = createVillageLampPost(lampSide);
+        lamp.position.set(lampSide * 4.85, 0, 0);
+        g.add(lamp);
+
+        const bush = createBougainvilleaBush();
+        bush.position.set(-lampSide * 5.75, 0, -4.5);
+        const banana = createBananaPlant();
+        banana.position.set(lampSide * 7.6, 0, 7.2);
+        const lotus = part(GEO.cyl, MAT.lotusLeaf, 0.72, 0.04, 0.72, 13.7, 0.01, (index % 3) * 3 - 3, false);
+        g.add(bush, banana, lotus);
       }
 
       g.add(part(GEO.box, MAT.tar, 7.6, 0.12, CHUNK_LEN, 0, -0.02, 0, false));
@@ -2490,8 +2771,8 @@
 
     function acquireObstacle(type, lane, z) {
       const pool = obstaclePools[type];
-      const item = pool.length > 0 ? pool.pop() : { type, mesh: createObstacleMesh(type), lane: 1, z: 0, hit: false };
-      item.lane = lane; item.z = z; item.hit = false;
+      const item = pool.length > 0 ? pool.pop() : { type, mesh: createObstacleMesh(type), lane: 1, z: 0, hit: false, nearMissed: false };
+      item.lane = lane; item.z = z; item.hit = false; item.nearMissed = false;
       item.mesh.position.set(LANES[lane], 0, z);
       item.mesh.visible = true;
       activeObstacles.push(item);
@@ -2711,14 +2992,17 @@
     // ATMOSPHERE CYCLE
     // =========================================================================
     const PHASES = [
-      { name: '☀️ Day',     sky: new THREE.Color(0x88d4f2), fog: new THREE.Color(0x9be0f7), dir: new THREE.Color(0xfff1d0), dirInt: 1.35, hemiInt: 1.05, lamps: false, fireflies: false, rain: 0 },
-      { name: '🌅 Sunset',  sky: new THREE.Color(0xf48c5f), fog: new THREE.Color(0xf7b267), dir: new THREE.Color(0xff9e5e), dirInt: 1.15, hemiInt: 0.88, lamps: true,  fireflies: false, rain: 0 },
-      { name: '🌙 Night',   sky: new THREE.Color(0x132238), fog: new THREE.Color(0x1b2f4a), dir: new THREE.Color(0x8ab4f8), dirInt: 0.48, hemiInt: 0.52, lamps: true,  fireflies: true,  rain: 0 },
-      { name: '🌧️ Monsoon', sky: new THREE.Color(0x5c7684), fog: new THREE.Color(0x6c8794), dir: new THREE.Color(0xc8d8e0), dirInt: 0.78, hemiInt: 0.82, lamps: true,  fireflies: false, rain: 1 }
+      { name: '☀️ Day',     skyTop: new THREE.Color(0x1e88e5), sky: new THREE.Color(0xb8e9fc), fog: new THREE.Color(0xa6e3fa), cloud: new THREE.Color(0xffffff), sun: new THREE.Color(0xfff5b8), sunY: 58, stars: 0.0,  dir: new THREE.Color(0xfff2d4), dirInt: 1.42, hemiInt: 1.08, lamps: false, fireflies: false, rain: 0 },
+      { name: '🌅 Sunset',  skyTop: new THREE.Color(0x5e3370), sky: new THREE.Color(0xff9666), fog: new THREE.Color(0xf7a86c), cloud: new THREE.Color(0xffbe98), sun: new THREE.Color(0xff6b35), sunY: 27, stars: 0.35, dir: new THREE.Color(0xff9e5e), dirInt: 1.18, hemiInt: 0.9,  lamps: true,  fireflies: false, rain: 0 },
+      { name: '🌙 Night',   skyTop: new THREE.Color(0x071124), sky: new THREE.Color(0x1c3557), fog: new THREE.Color(0x182d4a), cloud: new THREE.Color(0x304a6e), sun: new THREE.Color(0xf4f8ff), sunY: 54, stars: 0.95, dir: new THREE.Color(0x9ec1ff), dirInt: 0.56, hemiInt: 0.56, lamps: true,  fireflies: true,  rain: 0 },
+      { name: '🌧️ Monsoon', skyTop: new THREE.Color(0x354b59), sky: new THREE.Color(0x75919e), fog: new THREE.Color(0x6e8996), cloud: new THREE.Color(0x7c93a1), sun: new THREE.Color(0xd2e1e8), sunY: 46, stars: 0.0,  dir: new THREE.Color(0xc8d8e0), dirInt: 0.82, hemiInt: 0.84, lamps: true,  fireflies: false, rain: 1 }
     ];
+    const tmpSkyTop = new THREE.Color();
     const tmpSky = new THREE.Color();
     const tmpFog = new THREE.Color();
     const tmpDir = new THREE.Color();
+    const tmpCloud = new THREE.Color();
+    const tmpSun = new THREE.Color();
 
     // =========================================================================
     // GAME STATE, MISSIONS & 5 BONUS STAGES
@@ -2746,6 +3030,10 @@
       distance: 0,
       score: 0,
       runCoconuts: 0,
+      comboCount: 0,
+      comboTimer: 0,
+      cameraMode: 0, // 0 = Classic Chase, 1 = Action Low, 2 = Panoramic Vista
+      footDustTimer: 0,
       nextSpawnZ: -40,
       waveCount: 0,
       animTime: 0,
@@ -2978,6 +3266,7 @@
         AudioEngine.sfxCoin();
         burstParticles(state.x - 0.9, 0.3, 0, MAT.canalWater, 5);
         burstParticles(state.x + 0.9, 0.3, 0, MAT.canalWater, 5);
+        spawnFloatingPopup('🛶 PERFECT ROW! +2🥥', '#06d6a0');
         showToast('🛶 Vanchipattu Rhythm Hit! +Speed & +2 🥥', 1000);
       } else {
         state.vallamBoost = Math.max(0, state.vallamBoost - 2);
@@ -3095,11 +3384,39 @@
       elBonusHud.hidden = true;
     }
 
-    function addRunCoconuts(n) {
-      const mult = state.chendaTimer > 0 ? 2 : 1;
+    function addRunCoconuts(n, withCombo = false) {
+      let comboMult = 1;
+      if (withCombo) {
+        state.comboCount = (state.comboTimer > 0 ? state.comboCount : 0) + n;
+        state.comboTimer = 2.45;
+        if (state.comboCount >= 20) comboMult = 3.0;
+        else if (state.comboCount >= 14) comboMult = 2.5;
+        else if (state.comboCount >= 9) comboMult = 2.0;
+        else if (state.comboCount >= 5) comboMult = 1.5;
+
+        if (state.comboCount === 10) spawnFloatingPopup('🔥 10× COMBO! (2×)', '#ffd166');
+        else if (state.comboCount === 20) spawnFloatingPopup('⚡ 20× FEVER MODE! (3×)', '#ff006e');
+      }
+      const mult = (state.chendaTimer > 0 ? 2 : 1) * comboMult;
       state.runCoconuts += n;
-      state.score += n * 15 * mult;
+      state.score += Math.round(n * 15 * mult);
       recordMissionEvent('coconuts', n);
+    }
+
+    // Pre-pooled GPU Floating Score Popups (zero DOM node creation during gameplay)
+    const floatPopEls = [...document.querySelectorAll('#fx-layer .float-pop')];
+    let floatPopIdx = 0;
+    function spawnFloatingPopup(text, borderColor = '#ffd166') {
+      if (floatPopEls.length === 0) return;
+      const el = floatPopEls[floatPopIdx % floatPopEls.length];
+      floatPopIdx++;
+      el.classList.remove('show');
+      el.textContent = text;
+      el.style.borderColor = borderColor;
+      el.style.setProperty('--dx', `${Math.round((Math.random() - 0.5) * 70)}px`);
+      // Trigger animation restart cleanly
+      void el.offsetWidth;
+      el.classList.add('show');
     }
 
     // =========================================================================
@@ -3651,6 +3968,9 @@
       state.bonusIndex = 0;
       state.bonusStage = null;
       state.bonusTimer = 0;
+      state.comboCount = 0;
+      state.comboTimer = 0;
+      document.getElementById('fever-vignette').classList.remove('active');
       liveRunRank = 99;
       updateLiveRankHud();
 
@@ -3700,6 +4020,7 @@
       state.shakeTimer = 0.25;
       AudioEngine.sfxPowerup();
       burstParticles(state.x, state.y + 1.2, 0, MAT.leafLight, 14);
+      spawnFloatingPopup('🛡️ SHIELD SAVED!', '#52b788');
       showToast('🛡️ Tender Coconut Shield saved you!');
     }
 
@@ -3736,6 +4057,7 @@
       backwaterPlane.visible = false;
       chayaStageShop.visible = false;
       elBonusHud.hidden = true;
+      document.getElementById('fever-vignette').classList.remove('active');
       burstParticles(state.x, state.y + 1.2, 0, MAT.bannerGold, 14);
 
       const finalScore = Math.floor(state.score);
@@ -3840,6 +4162,21 @@
         if (!state.bonusStage) triggerStumble('Tripped on the laterite roadside curb!');
         return;
       }
+      // Check split-second Near-Miss Dodge right in front of an obstacle in current lane!
+      if (!state.bonusStage && state.umbrellaTimer <= 0) {
+        for (let i = 0; i < activeObstacles.length; i++) {
+          const ob = activeObstacles[i];
+          if (!ob.nearMissed && ob.lane === state.lane && ob.z < -0.9 && ob.z > -5.4) {
+            ob.nearMissed = true;
+            const bonus = state.chendaTimer > 0 ? 120 : 60;
+            state.score += bonus;
+            AudioEngine.sfxNearMiss();
+            burstParticles(state.x, state.y + 1.1, 0, MAT.goldCoco, 8);
+            spawnFloatingPopup(`⚡ CLOSE CALL! +${bonus}`, '#06d6a0');
+            break;
+          }
+        }
+      }
       state.prevLane = state.lane;
       state.lane = target;
     }
@@ -3895,6 +4232,11 @@
           e.preventDefault();
           togglePause();
         }
+        return;
+      }
+      if (k === 'c' && state.mode === 'playing') {
+        e.preventDefault();
+        cycleCameraMode();
         return;
       }
       if (state.mode !== 'playing') return;
@@ -4050,6 +4392,12 @@
     document.getElementById('btn-open-tutorial').addEventListener('click', () => {
       document.getElementById('dlg-tutorial').showModal();
     });
+    const CAMERA_NAMES = ['🎥 Classic View', '🎥 Action Sprint View', '🎥 Panoramic Vista'];
+    function cycleCameraMode() {
+      state.cameraMode = (state.cameraMode + 1) % 3;
+      showToast(CAMERA_NAMES[state.cameraMode], 1400);
+    }
+    document.getElementById('btn-hud-cam').addEventListener('click', cycleCameraMode);
     document.getElementById('btn-hud-pause').addEventListener('click', togglePause);
     document.getElementById('btn-resume').addEventListener('click', togglePause);
     document.getElementById('btn-pause-restart').addEventListener('click', () => {
@@ -4125,21 +4473,52 @@
       const A = forceMonsoon ? PHASES[3] : PHASES[idxA];
       const B = forceMonsoon ? PHASES[3] : PHASES[idxB];
 
+      tmpSkyTop.copy(A.skyTop).lerp(B.skyTop, smooth);
       tmpSky.copy(A.sky).lerp(B.sky, smooth);
       tmpFog.copy(A.fog).lerp(B.fog, smooth);
       tmpDir.copy(A.dir).lerp(B.dir, smooth);
+      tmpCloud.copy(A.cloud).lerp(B.cloud, smooth);
+      tmpSun.copy(A.sun).lerp(B.sun, smooth);
 
+      skyUniforms.uTopColor.value.copy(tmpSkyTop);
+      skyUniforms.uBottomColor.value.copy(tmpSky);
       scene.background.copy(tmpSky);
       scene.fog.color.copy(tmpFog);
       dirLight.color.copy(tmpDir);
       dirLight.intensity = A.dirInt + (B.dirInt - A.dirInt) * smooth;
       hemiLight.intensity = A.hemiInt + (B.hemiInt - A.hemiInt) * smooth;
 
+      // Celestial sun/moon arc, starfield twinkle & drifting puffy clouds
+      celestialCoreMat.color.copy(tmpSun);
+      celestialHaloMat.color.copy(tmpSun);
+      celestialGroup.position.y = A.sunY + (B.sunY - A.sunY) * smooth;
+      celestialGroup.position.x = Math.sin(state.cycleTime * 0.03) * 52;
+      celestialGroup.visible = !forceMonsoon && (A.rain + (B.rain - A.rain) * smooth) < 0.72;
+
+      if (starMat) {
+        const starTarget = forceMonsoon ? 0 : (A.stars + (B.stars - A.stars) * smooth);
+        starMat.opacity = starTarget * (0.85 + Math.sin(state.cycleTime * 3.5) * 0.15);
+      }
+
+      MAT.cloudMat.color.copy(tmpCloud);
+      for (let i = 0; i < clouds.length; i++) {
+        const cl = clouds[i];
+        cl.group.position.x += cl.speed * dt;
+        if (cl.group.position.x > 145) cl.group.position.x = -145;
+      }
+
+      // Gentle Kerala breeze swaying coconut palm crowns
+      for (let i = 0; i < palmCrowns.length; i++) {
+        const pc = palmCrowns[i];
+        pc.crown.rotation.z = Math.sin(state.cycleTime * 1.9 + pc.seed) * 0.055;
+      }
+
       elCycle.textContent = forceMonsoon ? '🌧️ Monsoon Rush' : (smooth < 0.5 ? A.name : B.name);
 
       const showLamps = forceMonsoon || (smooth < 0.5 ? A.lamps : B.lamps);
       MAT.windowLit.color.setHex(showLamps ? 0xffe599 : 0x5c6b73);
       MAT.lampGlow.color.setHex(showLamps ? 0xffd166 : 0xb0a890);
+      MAT.lampPool.opacity = showLamps ? 0.22 : 0.0;
 
       const showFireflies = !forceMonsoon && ((idxA === 2 && smooth < 0.85) || (idxB === 2 && smooth > 0.25));
       for (let i = 0; i < fireflies.length; i++) {
@@ -4350,10 +4729,23 @@
         state.x += (targetX - state.x) * Math.min(1, dt * 15);
       }
 
-      // Timers
+      // Timers & Combo Fuse
       if (state.magnetTimer > 0) state.magnetTimer = Math.max(0, state.magnetTimer - dt);
       if (state.chendaTimer > 0) state.chendaTimer = Math.max(0, state.chendaTimer - dt);
       if (state.landingGrace > 0) state.landingGrace = Math.max(0, state.landingGrace - dt);
+      if (state.comboTimer > 0) {
+        state.comboTimer = Math.max(0, state.comboTimer - dt);
+        if (state.comboTimer === 0) state.comboCount = 0;
+      }
+
+      // Subtle sprinting footstep dust & golden fever sparkles
+      const isFever = state.comboCount >= 20 || state.chendaTimer > 0;
+      document.getElementById('fever-vignette').classList.toggle('active', isFever);
+      state.footDustTimer -= dt;
+      if (state.footDustTimer <= 0 && !state.isJumping && state.umbrellaTimer <= 0 && !state.bonusStage) {
+        state.footDustTimer = isFever ? 0.11 : 0.22;
+        burstParticles(state.x, 0.12, 0.25, isFever ? MAT.goldCoco : MAT.redSoil, 1);
+      }
 
       // Vertical physics
       if (state.bonusStage === 'kite') {
@@ -4510,8 +4902,8 @@
         c.mesh.rotation.y += dt * 3.2;
 
         if (Math.abs(c.z) < 1.05 && Math.abs(c.x - state.x) < 1.05 && Math.abs(c.y - (state.y + 1.0)) < 1.4) {
-          addRunCoconuts(1);
-          AudioEngine.sfxCoin();
+          addRunCoconuts(1, true);
+          AudioEngine.sfxCoin(state.comboCount);
           burstParticles(c.x, c.y, c.z, MAT.goldCoco, 5);
           releaseCoconut(i);
           continue;
@@ -4525,6 +4917,19 @@
       elDist.textContent = Math.floor(state.distance);
       elCoco.textContent = state.runCoconuts;
       elBonusM.textContent = Math.max(0, Math.ceil(state.nextBonusDist - state.distance));
+      document.getElementById('hud-speed').textContent = Math.round(state.speed * 3.6);
+
+      const elCombo = document.getElementById('hud-combo');
+      if (state.comboCount >= 3 && state.comboTimer > 0) {
+        elCombo.hidden = false;
+        const cMult = state.comboCount >= 20 ? '3× FEVER' : state.comboCount >= 14 ? '2.5×' : state.comboCount >= 9 ? '2×' : state.comboCount >= 5 ? '1.5×' : `${state.comboCount}×`;
+        elCombo.classList.toggle('fever', state.comboCount >= 20);
+        document.getElementById('hud-combo-txt').textContent = `${state.comboCount} • ${cMult}`;
+        document.getElementById('hud-combo-fill').style.width = `${(state.comboTimer / 2.45) * 100}%`;
+      } else {
+        elCombo.hidden = true;
+      }
+
       updateLiveRankHud();
       elStumble.hidden = state.stumbleTimer <= 0;
       if (state.stumbleTimer > 0) elStumbleT.textContent = state.stumbleTimer.toFixed(1);
@@ -4580,12 +4985,23 @@
         shakeY = (Math.random() - 0.5) * 0.25;
       }
       const targetCamX = state.x * 0.48 + shakeX;
-      const baseCamY = state.bonusStage === 'vallam' ? 5.9 : 4.9;
+      const camProfileY = state.cameraMode === 1 ? 3.55 : state.cameraMode === 2 ? 7.2 : 4.9;
+      const camProfileZ = state.cameraMode === 1 ? 6.6  : state.cameraMode === 2 ? 11.2 : 8.4;
+      const baseCamY = state.bonusStage === 'vallam' ? 5.9 : camProfileY;
       const targetCamY = baseCamY + state.y * 0.55 + shakeY;
       camera.position.x += (targetCamX - camera.position.x) * Math.min(1, dt * 8);
       camera.position.y += (targetCamY - camera.position.y) * Math.min(1, dt * 8);
-      camera.position.z = state.bonusStage === 'vallam' ? 9.8 : 8.4;
+      const targetCamZ = state.bonusStage === 'vallam' ? 9.8 : camProfileZ;
+      camera.position.z += (targetCamZ - camera.position.z) * Math.min(1, dt * 6);
       camera.lookAt(state.x * 0.32, 1.65 + state.y * 0.45, -11);
+
+      // Dynamic Speed FOV Zoom for high-speed arcade thrill
+      const speedNorm = Math.max(0, Math.min(1, (state.speed - BASE_SPEED) / (MAX_SPEED - BASE_SPEED)));
+      const targetFov = 58 + speedNorm * 6.5 + (state.chendaTimer > 0 ? 2.5 : 0);
+      if (Math.abs(camera.fov - targetFov) > 0.05) {
+        camera.fov += (targetFov - camera.fov) * Math.min(1, dt * 5);
+        camera.updateProjectionMatrix();
+      }
     }
 
     function tick(now) {
