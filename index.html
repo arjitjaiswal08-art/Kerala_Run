@@ -633,6 +633,343 @@
       gap: 0.6rem;
       flex-wrap: wrap;
     }
+
+    /* Professional Leaderboard Styles */
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    #dlg-leaderboard {
+      width: min(95vw, 660px);
+      padding: 1.15rem 1.25rem;
+    }
+    .pill.rival-pill {
+      border-color: rgba(255, 183, 3, 0.72);
+      background: rgba(28, 42, 34, 0.86);
+      color: #fff3c4;
+    }
+    .pill-btn {
+      pointer-events: auto;
+      cursor: pointer;
+    }
+    .pill-btn:hover {
+      filter: brightness(1.12);
+    }
+    .lb-sync-badge {
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 0.22rem 0.58rem;
+      border-radius: 999px;
+      background: rgba(45, 106, 79, 0.14);
+      color: #1b4332;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.28rem;
+    }
+    .lb-profile-card {
+      background: linear-gradient(135deg, #1b4332, #2d6a4f);
+      color: #fff8eb;
+      border-radius: 18px;
+      padding: 0.85rem 1rem;
+      margin-bottom: 0.85rem;
+      box-shadow: 0 6px 18px rgba(20, 40, 30, 0.18);
+    }
+    .lb-profile-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+    .lb-league-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1.5px solid rgba(255, 183, 3, 0.75);
+      color: #ffe169;
+      padding: 0.28rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+    .lb-profile-form {
+      display: flex;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+      margin-top: 0.65rem;
+      align-items: center;
+    }
+    .lb-input, .lb-select {
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 0.42rem 0.68rem;
+      border-radius: 11px;
+      border: 1.5px solid rgba(255, 255, 255, 0.32);
+      background: rgba(255, 255, 255, 0.95);
+      color: #1f2421;
+      min-block-size: var(--target-size);
+    }
+    .lb-input { flex: 1 1 135px; min-inline-size: 120px; }
+    .lb-select { flex: 1 1 140px; }
+    .lb-save-btn {
+      background: var(--gold);
+      color: #1f2421;
+      padding: 0.42rem 0.9rem;
+      border-radius: 11px;
+      font-size: 0.85rem;
+      font-weight: 800;
+    }
+    .lb-tier-bar {
+      height: 7px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 0.55rem;
+    }
+    .lb-tier-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #ffd166, #06d6a0);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* Accessible Single-Row Scrollable Tablist (Modern Web Guidance) */
+    .lb-tablist {
+      display: flex;
+      overflow-x: auto;
+      gap: 0.35rem;
+      border-bottom: 2px solid rgba(45, 106, 79, 0.16);
+      margin-bottom: 0.8rem;
+      scrollbar-width: none;
+    }
+    .lb-tablist::-webkit-scrollbar { display: none; }
+    .lb-tab {
+      position: relative;
+      flex: none;
+      background: transparent;
+      color: #4a5750;
+      padding: 0.52rem 0.9rem;
+      border-radius: 12px 12px 0 0;
+      font-size: 0.88rem;
+      font-weight: 800;
+    }
+    .lb-tab[aria-selected="true"] {
+      color: #1b4332;
+      background: rgba(45, 106, 79, 0.09);
+    }
+    .lb-tab[aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      border-block-end: 3px solid #1b4332;
+    }
+
+    /* Top 3 Champions Podium */
+    .lb-podium {
+      display: grid;
+      grid-template-columns: 1fr 1.12fr 1fr;
+      gap: 0.5rem;
+      align-items: end;
+      margin-bottom: 0.8rem;
+    }
+    .podium-card {
+      background: #fff;
+      border: 2px solid rgba(45, 106, 79, 0.18);
+      border-radius: 16px;
+      padding: 0.55rem 0.4rem;
+      text-align: center;
+      position: relative;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+    }
+    .podium-card.rank-1 {
+      background: linear-gradient(180deg, #fff9db, #fff);
+      border-color: #ffb703;
+      padding-block: 0.78rem 0.65rem;
+      box-shadow: 0 8px 20px rgba(255, 183, 3, 0.22);
+    }
+    .podium-card.rank-2 {
+      background: linear-gradient(180deg, #f4f7f9, #fff);
+      border-color: #94a3b8;
+    }
+    .podium-card.rank-3 {
+      background: linear-gradient(180deg, #fdf3eb, #fff);
+      border-color: #d97706;
+    }
+    .podium-card.is-you {
+      outline: 2.5px solid #2d6a4f;
+    }
+    .podium-medal { font-size: 1.35rem; line-height: 1; }
+    .podium-name {
+      font-weight: 900;
+      font-size: 0.84rem;
+      color: #1b4332;
+      margin-top: 0.22rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .podium-loc {
+      font-size: 0.7rem;
+      color: #5c6760;
+      font-weight: 700;
+    }
+    .podium-score {
+      font-weight: 900;
+      font-size: 0.96rem;
+      color: #c35f00;
+      margin-top: 0.2rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .lb-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.45rem;
+      margin-bottom: 0.55rem;
+      flex-wrap: wrap;
+    }
+    .sort-group {
+      display: flex;
+      gap: 0.3rem;
+      flex-wrap: wrap;
+    }
+    .sort-chip {
+      background: rgba(45, 106, 79, 0.1);
+      color: #1b4332;
+      font-size: 0.76rem;
+      padding: 0.28rem 0.62rem;
+      border-radius: 999px;
+      min-block-size: 30px;
+    }
+    .sort-chip.active {
+      background: #1b4332;
+      color: #fff8eb;
+    }
+
+    /* Semantic Responsive Leaderboard Table (Modern Web Guidance) */
+    .lb-table-wrap {
+      overflow: auto;
+      max-inline-size: 100%;
+      max-block-size: min(310px, 42dvh);
+      container-type: inline-size;
+      border: 1.5px solid rgba(45, 106, 79, 0.2);
+      border-radius: 16px;
+      background: #fff;
+    }
+    .lb-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.86rem;
+      --label-rank: "Rank";
+      --label-score: "Score";
+      --label-dist: "Distance";
+      --label-coco: "Coconuts";
+    }
+    .lb-table thead {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 2;
+      background: #eef5f0;
+    }
+    .lb-table th, .lb-table td {
+      padding: 0.55rem 0.65rem;
+      text-align: left;
+      border-block-end: 1px solid rgba(45, 106, 79, 0.1);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .lb-table thead th {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: #3b5246;
+      font-weight: 800;
+    }
+    .lb-table tbody th {
+      position: sticky;
+      inset-inline-start: 0;
+      background: #fff;
+      font-weight: 800;
+      color: #1b4332;
+      z-index: 1;
+    }
+    .lb-table tbody tr.is-you th,
+    .lb-table tbody tr.is-you td {
+      background: #fff5d6;
+    }
+    .lb-table tbody tr.is-you th {
+      border-inline-start: 4px solid #fb8500;
+    }
+    .you-tag {
+      display: inline-block;
+      background: #fb8500;
+      color: #fff;
+      font-size: 0.66rem;
+      font-weight: 900;
+      padding: 0.1rem 0.38rem;
+      border-radius: 999px;
+      margin-left: 0.3rem;
+      vertical-align: middle;
+    }
+    .tier-dot {
+      font-size: 0.82rem;
+      margin-right: 0.2rem;
+    }
+    @container (width < 440px) {
+      .lb-table, .lb-table thead, .lb-table tbody, .lb-table tr, .lb-table th, .lb-table td {
+        display: block;
+      }
+      .lb-table thead { display: none; }
+      .lb-table tbody tr {
+        border-block-end: 2px solid rgba(45, 106, 79, 0.16);
+        padding: 0.35rem 0;
+      }
+      .lb-table th, .lb-table td {
+        border: none;
+        padding: 0.24rem 0.75rem;
+        display: flex;
+        justify-content: space-between;
+      }
+      .lb-table tbody th { position: static; }
+      .lb-table td[data-col="rank"]::before  { content: var(--label-rank) ": "; font-weight: 700; color: #5c6760; }
+      .lb-table td[data-col="score"]::before { content: var(--label-score) ": "; font-weight: 700; color: #5c6760; }
+      .lb-table td[data-col="dist"]::before  { content: var(--label-dist) ": "; font-weight: 700; color: #5c6760; }
+      .lb-table td[data-col="coco"]::before  { content: var(--label-coco) ": "; font-weight: 700; color: #5c6760; }
+    }
+
+    .career-kpis {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+    @media (min-width: 480px) {
+      .career-kpis { grid-template-columns: repeat(4, 1fr); }
+    }
+    .go-rank-banner {
+      background: linear-gradient(135deg, #1b4332, #2d6a4f);
+      color: #fff8eb;
+      border-radius: 16px;
+      padding: 0.65rem 0.85rem;
+      margin: 0.6rem 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      border: 2px solid var(--gold);
+    }
   </style>
   <script type="importmap">
   {
@@ -654,6 +991,7 @@
           <div class="pill" title="Distance">📍 <span><span class="val" id="hud-dist">0</span>m</span></div>
           <div class="pill gold" title="Golden Coconuts">🥥 <span class="val" id="hud-coco">0</span></div>
           <div class="pill bonus-pill" id="hud-next-bonus" title="Next Bonus Stage">🎉 <span>Bonus: <span class="val" id="hud-bonus-m">500</span>m</span></div>
+          <div class="pill rival-pill" id="hud-rival" title="Live Leaderboard Target">📈 <span id="hud-rival-txt">#12</span></div>
           <div class="pill" id="hud-cycle" title="Time &amp; Weather">☀️ Day</div>
           <div class="pill stumble-warn" id="hud-stumble" hidden>⚠️ <span>Careful! <span class="val" id="hud-stumble-t">5.0</span>s</span></div>
         </div>
@@ -723,7 +1061,7 @@
     <div style="width:100%; display:flex; flex-direction:column; align-items:center; gap:0.65rem;">
       <div class="start-header">
         <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
-          <div class="pill">🏆 Best: <span class="val" id="menu-best">0</span></div>
+          <button type="button" class="pill pill-btn" id="btn-top-leaderboard" title="Open Leaderboard">🏆 <span>Best: <span class="val" id="menu-best">0</span> • <span id="menu-rank-tag">#--</span></span></button>
           <div class="pill gold">🥥 <span class="val" id="menu-coco">0</span></div>
         </div>
         <div style="display:flex; gap:0.45rem;">
@@ -745,12 +1083,118 @@
       </div>
       <button type="button" class="btn-primary" id="btn-play">▶ RUN NOW</button>
       <div class="menu-bar">
+        <button type="button" class="btn-secondary" id="btn-open-leaderboard">🏆 Leaderboard</button>
         <button type="button" class="btn-secondary" id="btn-open-shop">🛍️ Shop</button>
         <button type="button" class="btn-secondary" id="btn-open-missions">🎯 Missions &amp; Daily <span id="daily-dot" class="badge-dot" hidden></span></button>
         <button type="button" class="btn-secondary" id="btn-open-tutorial">📖 How to Play</button>
       </div>
     </div>
   </section>
+
+  <!-- Professional Leaderboard Modal -->
+  <dialog id="dlg-leaderboard" closedby="any" aria-labelledby="lb-title">
+    <div class="dlg-header">
+      <div style="display:flex; align-items:center; gap:0.55rem; flex-wrap:wrap;">
+        <h1 id="lb-title">🏆 Leaderboard</h1>
+        <span class="lb-sync-badge" id="lb-sync-status">⚡ Village Ladder</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:0.4rem;">
+        <button type="button" class="dlg-close" id="btn-lb-refresh" aria-label="Refresh standings" title="Sync latest standings">↻</button>
+        <form method="dialog"><button value="close" class="dlg-close" aria-label="Close leaderboard">✕</button></form>
+      </div>
+    </div>
+
+    <!-- Runner Identity & League Card -->
+    <div class="lb-profile-card">
+      <div class="lb-profile-top">
+        <div>
+          <div style="font-size:0.76rem; opacity:0.85; font-weight:700; text-transform:uppercase;">Your Village Standing</div>
+          <div style="font-size:1.22rem; font-weight:900; margin-top:0.1rem;" id="lb-your-rank-headline">Rank #-- • 0 pts</div>
+        </div>
+        <span class="lb-league-badge" id="lb-your-league-badge">🥉 Bronze League</span>
+      </div>
+      <div class="lb-tier-bar" title="Progress to next league"><div class="lb-tier-fill" id="lb-tier-fill" style="width:0%"></div></div>
+      <div style="font-size:0.75rem; opacity:0.9; margin-top:0.3rem; font-weight:600;" id="lb-next-tier-hint">Run to earn your Kerala league rank!</div>
+
+      <form class="lb-profile-form" id="lb-profile-form">
+        <input type="text" id="lb-player-name" class="lb-input" maxlength="16" placeholder="Your Runner Name" aria-label="Runner Name" autocomplete="nickname" />
+        <select id="lb-player-district" class="lb-select" aria-label="Kerala District">
+          <option value="Alappuzha">🌴 Alappuzha</option>
+          <option value="Kochi">🌊 Kochi</option>
+          <option value="Thrissur">🥁 Thrissur</option>
+          <option value="Wayanad">⛰️ Wayanad</option>
+          <option value="Kozhikode">⚓ Kozhikode</option>
+          <option value="Kottayam">🛶 Kottayam</option>
+          <option value="Thiruvananthapuram">👑 Thiruvananthapuram</option>
+          <option value="Munnar">🌿 Munnar</option>
+          <option value="Kovalam">🏖️ Kovalam</option>
+          <option value="Global">🌍 Global Visitor</option>
+        </select>
+        <button type="submit" class="lb-save-btn">Save Profile</button>
+      </form>
+    </div>
+
+    <!-- Single-row Accessible Tablist -->
+    <div class="lb-tablist" role="tablist" aria-label="Leaderboard views">
+      <button type="button" role="tab" class="lb-tab" id="tab-lb-overall" aria-selected="true" data-lbtab="overall">🌍 Overall Standings</button>
+      <button type="button" role="tab" class="lb-tab" id="tab-lb-daily" aria-selected="false" data-lbtab="daily">📅 Today's Top</button>
+      <button type="button" role="tab" class="lb-tab" id="tab-lb-career" aria-selected="false" data-lbtab="career">📊 My Career &amp; Runs</button>
+    </div>
+
+    <!-- Panel 1 & 2: Standings (Overall / Daily) -->
+    <div role="tabpanel" id="panel-lb-standings" aria-labelledby="tab-lb-overall">
+      <div class="lb-podium" id="lb-podium"></div>
+
+      <div class="lb-toolbar">
+        <span style="font-size:0.78rem; font-weight:800; color:#4a5750;" id="lb-count-label">Top Village Runners</span>
+        <div class="sort-group" role="group" aria-label="Sort leaderboard by">
+          <button type="button" class="sort-chip active" data-lbsort="score">🏆 Score</button>
+          <button type="button" class="sort-chip" data-lbsort="distance">📍 Distance</button>
+          <button type="button" class="sort-chip" data-lbsort="coconuts">🥥 Coconuts</button>
+        </div>
+      </div>
+
+      <div tabindex="0" role="region" aria-labelledby="lb-table-caption" class="lb-table-wrap">
+        <table class="lb-table">
+          <caption id="lb-table-caption" class="sr-only">Kerala Run leaderboard standings</caption>
+          <thead>
+            <tr>
+              <th scope="col">Runner</th>
+              <th scope="col">Rank</th>
+              <th scope="col">Score</th>
+              <th scope="col">Distance</th>
+              <th scope="col">Coconuts</th>
+            </tr>
+          </thead>
+          <tbody id="lb-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Panel 3: Personal Career & Run History -->
+    <div role="tabpanel" id="panel-lb-career" aria-labelledby="tab-lb-career" hidden>
+      <div class="career-kpis" id="lb-career-kpis"></div>
+      <div tabindex="0" role="region" aria-label="Your recent top runs" class="lb-table-wrap">
+        <table class="lb-table">
+          <thead>
+            <tr>
+              <th scope="col">Run</th>
+              <th scope="col">League</th>
+              <th scope="col">Score</th>
+              <th scope="col">Distance</th>
+              <th scope="col">Coconuts</th>
+            </tr>
+          </thead>
+          <tbody id="lb-history-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="dlg-actions">
+      <button type="button" class="btn-secondary" id="btn-lb-share">📤 Share Rank &amp; Score</button>
+      <form method="dialog"><button value="close" class="btn-primary" style="width:auto; padding:0.65rem 1.8rem; font-size:1rem;">Done</button></form>
+    </div>
+  </dialog>
 
   <!-- Shop Modal (Coconuts Only — Zero Real-Money Purchases) -->
   <dialog id="dlg-shop" closedby="any" aria-labelledby="shop-title">
@@ -859,9 +1303,18 @@
         <div class="num" id="go-coco">+0</div>
       </div>
     </div>
+    <div class="go-rank-banner">
+      <div>
+        <div style="font-size:0.73rem; opacity:0.86; font-weight:700; text-transform:uppercase;">Leaderboard Placement</div>
+        <div style="font-size:1.08rem; font-weight:900;" id="go-rank-line">Rank #--</div>
+      </div>
+      <span class="lb-league-badge" id="go-league-pill">🥉 Bronze</span>
+    </div>
     <p id="go-best-msg" style="text-align:center; font-weight:800; color:#2d6a4f; margin:0.3rem 0;"></p>
     <div class="dlg-actions">
       <button type="button" class="btn-primary" id="btn-again" autofocus>▶ Run Again</button>
+      <button type="button" class="btn-secondary" id="btn-go-leaderboard">🏆 Leaderboard</button>
+      <button type="button" class="btn-secondary" id="btn-go-share">📤 Share</button>
       <button type="button" class="btn-secondary" id="btn-go-shop">🛍️ Shop</button>
       <button type="button" class="btn-secondary" id="btn-go-menu">🏠 Main Menu</button>
     </div>
@@ -975,12 +1428,61 @@
     }
 
     // =========================================================================
-    // PERSISTENCE
+    // PERSISTENCE & LEADERBOARD TIERS
     // =========================================================================
+    const LEAGUE_TIERS = [
+      { min: 40000, name: 'Grandmaster', title: 'Legend of Kerala',  icon: '👑' },
+      { min: 25000, name: 'Master',      title: 'Chenda Maestro',    icon: '🔥' },
+      { min: 15000, name: 'Diamond',     title: 'Malabar Champion',  icon: '💎' },
+      { min: 8000,  name: 'Gold',        title: 'Vallam Racer',      icon: '🥇' },
+      { min: 3000,  name: 'Silver',      title: 'Backwater Strider', icon: '🥈' },
+      { min: 0,     name: 'Bronze',      title: 'Paddy Sprinter',    icon: '🥉' }
+    ];
+
+    const LOCAL_CHAMPIONS = [
+      { id: 'seed_1',  name: 'Siddharth M', district: 'Alappuzha',          character: 'captain', score: 38450, distance: 2640, coconuts: 612, ts: 1798180000000 },
+      { id: 'seed_2',  name: 'Anjali Nair', district: 'Kochi',              character: 'dancer',  score: 31200, distance: 2190, coconuts: 505, ts: 1798185000000 },
+      { id: 'seed_3',  name: 'Vishnu K',    district: 'Thrissur',           character: 'boy',     score: 25840, distance: 1850, coconuts: 428, ts: 1798190000000 },
+      { id: 'seed_4',  name: 'Lakshmi R',   district: 'Wayanad',            character: 'girl',    score: 20450, distance: 1560, coconuts: 342, ts: 1798195000000 },
+      { id: 'seed_5',  name: 'pranav_kv',   district: 'Kozhikode',          character: 'captain', score: 16900, distance: 1310, coconuts: 289, ts: 1798200000000 },
+      { id: 'seed_6',  name: 'Kavya Menon', district: 'Kottayam',           character: 'girl',    score: 14200, distance: 1120, coconuts: 244, ts: 1798205000000 },
+      { id: 'seed_7',  name: 'Rahul Dev',   district: 'Thiruvananthapuram', character: 'boy',     score: 11650, distance: 940,  coconuts: 198, ts: 1798210000000 },
+      { id: 'seed_8',  name: 'Nandana S',   district: 'Munnar',             character: 'dancer',  score: 9280,  distance: 780,  coconuts: 164, ts: 1798215000000 },
+      { id: 'seed_9',  name: 'Gokul Das',   district: 'Kovalam',            character: 'boy',     score: 6840,  distance: 590,  coconuts: 118, ts: 1798220000000 },
+      { id: 'seed_10', name: 'Fathima Z',   district: 'Kozhikode',          character: 'girl',    score: 4520,  distance: 420,  coconuts: 82,  ts: 1798225000000 },
+      { id: 'seed_11', name: 'Kiran V',     district: 'Alappuzha',          character: 'boy',     score: 2890,  distance: 295,  coconuts: 51,  ts: 1798230000000 }
+    ];
+
+    function getLeagueForScore(score) {
+      for (const tier of LEAGUE_TIERS) {
+        if (score >= tier.min) return tier;
+      }
+      return LEAGUE_TIERS[LEAGUE_TIERS.length - 1];
+    }
+
+    function getNextLeagueForScore(score) {
+      for (let i = LEAGUE_TIERS.length - 1; i >= 0; i--) {
+        if (LEAGUE_TIERS[i].min > score) return LEAGUE_TIERS[i];
+      }
+      return null;
+    }
+
+    function randomPlayerId() {
+      return 'kr_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+    }
+
     const STORAGE_KEY = 'kerala_run_save_v2';
     const defaultSave = () => ({
+      playerId: randomPlayerId(),
+      playerName: 'Village Runner',
+      playerDistrict: 'Alappuzha',
       bestScore: 0,
       bestDistance: 0,
+      bestRunCoconuts: 0,
+      totalRuns: 0,
+      totalDistance: 0,
+      totalCoconutsEarned: 0,
+      runHistory: [],
       coconuts: 0,
       character: 'boy',
       unlockedCharacters: ['boy', 'girl'],
@@ -1006,9 +1508,30 @@
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return defaultSave();
-        const parsed = { ...defaultSave(), ...JSON.parse(raw) };
+        const base = defaultSave();
+        const parsed = { ...base, ...JSON.parse(raw) };
+        if (!parsed.playerId) parsed.playerId = base.playerId;
+        if (!Array.isArray(parsed.runHistory)) parsed.runHistory = [];
+        // Migrate pre-leaderboard best score into runHistory seamlessly!
+        if (parsed.bestScore > 0 && parsed.runHistory.length === 0) {
+          const estDist = parsed.bestDistance > 0 ? parsed.bestDistance : Math.round(parsed.bestScore / 18);
+          const estCoco = Math.max(parsed.bestRunCoconuts || 0, Math.min(parsed.coconuts || 0, Math.round(parsed.bestScore / 45)));
+          parsed.bestDistance = estDist;
+          parsed.bestRunCoconuts = estCoco;
+          parsed.totalRuns = Math.max(1, parsed.totalRuns || 1);
+          parsed.totalDistance = Math.max(estDist, parsed.totalDistance || estDist);
+          parsed.totalCoconutsEarned = Math.max(parsed.coconuts || 0, parsed.totalCoconutsEarned || 0);
+          parsed.runHistory.push({
+            score: Math.floor(parsed.bestScore),
+            distance: Math.floor(estDist),
+            coconuts: estCoco,
+            character: parsed.character || 'boy',
+            date: todayKey(),
+            ts: Date.now()
+          });
+        }
         if (!Array.isArray(parsed.missions) || parsed.missions.length !== 3) {
-          parsed.missions = defaultSave().missions;
+          parsed.missions = base.missions;
         }
         if (!parsed.dailyChallenge || parsed.dailyChallenge.date !== todayKey()) {
           parsed.dailyChallenge = buildDailyChallenge(todayKey());
@@ -2589,10 +3112,313 @@
     const elDist = document.getElementById('hud-dist');
     const elCoco = document.getElementById('hud-coco');
     const elBonusM = document.getElementById('hud-bonus-m');
+    const elRivalTxt = document.getElementById('hud-rival-txt');
     const elCycle = document.getElementById('hud-cycle');
     const elStumble = document.getElementById('hud-stumble');
     const elStumbleT = document.getElementById('hud-stumble-t');
     const elToast = document.getElementById('toast-banner');
+
+    // =========================================================================
+    // PROFESSIONAL LEADERBOARD ENGINE (Cloud Vercel Sync + Local Champions)
+    // =========================================================================
+    let cloudEntries = [];
+    let lbSyncMode = 'local'; // 'local' | 'live' | 'upstash'
+    let activeLbTab = 'overall'; // 'overall' | 'daily' | 'career'
+    let activeLbSort = 'score'; // 'score' | 'distance' | 'coconuts'
+    let liveRunRank = 99;
+
+    const CHAR_BADGES = { boy: '🏃‍♂️', girl: '🏃‍♀️', captain: '🛶', dancer: '🌸' };
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, (ch) => (
+        ch === '&' ? '&amp;' : ch === '<' ? '&lt;' : ch === '>' ? '&gt;' : ch === '"' ? '&quot;' : '&#39;'
+      ));
+    }
+
+    function getPlayerSelfEntry(overrideScore = null, overrideDist = null, overrideCoco = null) {
+      const sc = overrideScore !== null ? Math.floor(overrideScore) : Math.floor(save.bestScore);
+      const ds = overrideDist !== null ? Math.floor(overrideDist) : Math.floor(save.bestDistance);
+      const cc = overrideCoco !== null ? Math.floor(overrideCoco) : Math.floor(save.bestRunCoconuts || 0);
+      return {
+        id: `p_${save.playerId}`,
+        name: save.playerName || 'Village Runner',
+        district: save.playerDistrict || 'Alappuzha',
+        character: save.character || 'boy',
+        score: sc,
+        distance: ds,
+        coconuts: cc,
+        isYou: true,
+        ts: Date.now()
+      };
+    }
+
+    function getMergedStandings(scope = 'overall', sortBy = 'score', liveEntry = null) {
+      const byId = new Map();
+      for (const item of LOCAL_CHAMPIONS) byId.set(item.id, { ...item, isYou: false });
+      for (const item of cloudEntries) {
+        if (!item || !item.id) continue;
+        const isSelf = item.id === `p_${save.playerId}`;
+        const prev = byId.get(item.id);
+        if (!prev || item.score >= prev.score) {
+          byId.set(item.id, { ...item, isYou: isSelf });
+        }
+      }
+
+      if (scope === 'daily') {
+        // Filter player's entry to today's best run if viewing Today's Top
+        const todayRuns = (save.runHistory || []).filter((r) => r.date === todayKey());
+        const bestToday = todayRuns.reduce((acc, r) => (!acc || r.score > acc.score ? r : acc), null);
+        if (bestToday) {
+          const selfToday = getPlayerSelfEntry(bestToday.score, bestToday.distance, bestToday.coconuts);
+          byId.set(selfToday.id, selfToday);
+        } else {
+          byId.delete(`p_${save.playerId}`);
+        }
+      } else {
+        const self = liveEntry || getPlayerSelfEntry();
+        if (self.score > 0) {
+          const prev = byId.get(self.id);
+          if (!prev || self.score >= prev.score) byId.set(self.id, self);
+          else byId.set(self.id, { ...prev, name: self.name, district: self.district, isYou: true });
+        }
+      }
+
+      const arr = [...byId.values()];
+      arr.sort((a, b) => {
+        if (sortBy === 'distance') return (b.distance - a.distance) || (b.score - a.score);
+        if (sortBy === 'coconuts') return (b.coconuts - a.coconuts) || (b.score - a.score);
+        return (b.score - a.score) || (b.distance - a.distance);
+      });
+      arr.forEach((row, idx) => { row.rank = idx + 1; });
+      return arr;
+    }
+
+    function getPlayerRankSummary() {
+      const list = getMergedStandings('overall', 'score');
+      const you = list.find((r) => r.isYou);
+      const league = getLeagueForScore(save.bestScore);
+      const nextLeague = getNextLeagueForScore(save.bestScore);
+      return {
+        rank: you ? you.rank : list.length + 1,
+        total: list.length,
+        league,
+        nextLeague,
+        list
+      };
+    }
+
+    async function fetchCloudLeaderboard(scope = 'all') {
+      if (typeof fetch !== 'function') return;
+      try {
+        const res = await fetch(`/api/leaderboard?scope=${encodeURIComponent(scope)}`, {
+          headers: { Accept: 'application/json' }
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && Array.isArray(data.entries)) {
+          cloudEntries = data.entries;
+          lbSyncMode = data.storage === 'upstash' ? 'upstash' : 'live';
+          syncMenuStats();
+          if (document.getElementById('dlg-leaderboard').open) renderLeaderboardModal();
+        }
+      } catch {
+        // Offline or static local preview — local ladder works seamlessly
+      }
+    }
+
+    async function submitScoreToCloud(score, distance, coconuts) {
+      if (typeof fetch !== 'function' || score <= 0) return;
+      try {
+        const res = await fetch('/api/leaderboard', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({
+            playerId: save.playerId,
+            name: save.playerName,
+            district: save.playerDistrict,
+            character: save.character,
+            score: Math.floor(score),
+            distance: Math.floor(distance),
+            coconuts: Math.floor(coconuts)
+          })
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && Array.isArray(data.entries)) {
+          cloudEntries = data.entries;
+          lbSyncMode = data.storage === 'upstash' ? 'upstash' : 'live';
+          syncMenuStats();
+        }
+      } catch {}
+    }
+
+    function renderLeaderboardModal() {
+      const syncEl = document.getElementById('lb-sync-status');
+      syncEl.textContent = lbSyncMode === 'upstash'
+        ? '🟢 Global Cloud Live'
+        : lbSyncMode === 'live' ? '🟢 Vercel Live Ladder' : '⚡ Instant Village Ladder';
+
+      document.getElementById('lb-player-name').value = save.playerName || 'Village Runner';
+      document.getElementById('lb-player-district').value = save.playerDistrict || 'Alappuzha';
+
+      const summary = getPlayerRankSummary();
+      const best = Math.floor(save.bestScore);
+      document.getElementById('lb-your-rank-headline').textContent = best > 0
+        ? `Rank #${summary.rank} • ${best.toLocaleString()} pts`
+        : 'Unranked • Complete a run!';
+      document.getElementById('lb-your-league-badge').textContent = `${summary.league.icon} ${summary.league.name} • ${summary.league.title}`;
+
+      if (summary.nextLeague) {
+        const prevMin = summary.league.min;
+        const span = Math.max(1, summary.nextLeague.min - prevMin);
+        const pct = Math.min(100, Math.max(4, ((best - prevMin) / span) * 100));
+        document.getElementById('lb-tier-fill').style.width = `${pct}%`;
+        const needed = Math.max(0, summary.nextLeague.min - best);
+        document.getElementById('lb-next-tier-hint').textContent =
+          `${needed.toLocaleString()} pts to promote to ${summary.nextLeague.icon} ${summary.nextLeague.name} (${summary.nextLeague.title})`;
+      } else {
+        document.getElementById('lb-tier-fill').style.width = '100%';
+        document.getElementById('lb-next-tier-hint').textContent = '👑 Highest Kerala League Achieved — Defend #1!';
+      }
+
+      // Tabs state
+      document.querySelectorAll('[data-lbtab]').forEach((tab) => {
+        const sel = tab.dataset.lbtab === activeLbTab;
+        tab.setAttribute('aria-selected', sel ? 'true' : 'false');
+      });
+      const panelStandings = document.getElementById('panel-lb-standings');
+      const panelCareer = document.getElementById('panel-lb-career');
+
+      if (activeLbTab === 'career') {
+        panelStandings.hidden = true;
+        panelCareer.hidden = false;
+        const kpis = document.getElementById('lb-career-kpis');
+        kpis.innerHTML = `
+          <div class="stat-box"><div class="lbl">Total Runs</div><div class="num">${(save.totalRuns || 0).toLocaleString()}</div></div>
+          <div class="stat-box"><div class="lbl">Best Rank</div><div class="num">${best > 0 ? '#' + summary.rank : '--'}</div></div>
+          <div class="stat-box"><div class="lbl">Total Dist</div><div class="num">${Math.floor(save.totalDistance || 0).toLocaleString()}m</div></div>
+          <div class="stat-box"><div class="lbl">Lifetime 🥥</div><div class="num">${Math.floor(save.totalCoconutsEarned || save.coconuts || 0).toLocaleString()}</div></div>
+        `;
+        const hBody = document.getElementById('lb-history-tbody');
+        const runs = [...(save.runHistory || [])].sort((a, b) => b.score - a.score).slice(0, 15);
+        if (runs.length === 0) {
+          hBody.innerHTML = `<tr><th scope="row" colspan="5" style="text-align:center; color:#5c6760;">No runs recorded yet — hit RUN NOW to set your first record!</th></tr>`;
+        } else {
+          hBody.innerHTML = runs.map((r, idx) => {
+            const lg = getLeagueForScore(r.score);
+            const badge = CHAR_BADGES[r.character] || '🏃';
+            return `<tr>
+              <th scope="row">#${idx + 1} ${badge} <span style="font-weight:600; color:#5c6760; font-size:0.76rem;">${escapeHtml(r.date || '')}</span></th>
+              <td data-col="rank">${lg.icon} ${lg.name}</td>
+              <td data-col="score"><strong>${Math.floor(r.score).toLocaleString()}</strong></td>
+              <td data-col="dist">${Math.floor(r.distance).toLocaleString()}m</td>
+              <td data-col="coco">🥥 ${Math.floor(r.coconuts || 0).toLocaleString()}</td>
+            </tr>`;
+          }).join('');
+        }
+        return;
+      }
+
+      panelStandings.hidden = false;
+      panelCareer.hidden = true;
+      panelStandings.setAttribute('aria-labelledby', activeLbTab === 'daily' ? 'tab-lb-daily' : 'tab-lb-overall');
+
+      document.querySelectorAll('[data-lbsort]').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.lbsort === activeLbSort);
+      });
+
+      const rows = getMergedStandings(activeLbTab, activeLbSort);
+      document.getElementById('lb-count-label').textContent =
+        activeLbTab === 'daily' ? `Today's Village Standings (${rows.length})` : `All-Time Kerala Standings (${rows.length})`;
+
+      // Top 3 Podium (#2 left, #1 center, #3 right)
+      const podiumOrder = [rows[1], rows[0], rows[2]];
+      const medals = ['🥈 #2', '👑 #1', '🥉 #3'];
+      const rankClasses = ['rank-2', 'rank-1', 'rank-3'];
+      document.getElementById('lb-podium').innerHTML = podiumOrder.map((p, idx) => {
+        if (!p) return `<div class="podium-card ${rankClasses[idx]}"><div class="podium-medal">${medals[idx]}</div><div class="podium-name">--</div></div>`;
+        const cBadge = CHAR_BADGES[p.character] || '🏃';
+        const metric = activeLbSort === 'distance'
+          ? `${p.distance.toLocaleString()}m`
+          : activeLbSort === 'coconuts' ? `🥥 ${p.coconuts.toLocaleString()}` : p.score.toLocaleString();
+        return `<div class="podium-card ${rankClasses[idx]}${p.isYou ? ' is-you' : ''}">
+          <div class="podium-medal">${medals[idx]}</div>
+          <div class="podium-name">${cBadge} ${escapeHtml(p.name)}${p.isYou ? '<span class="you-tag">YOU</span>' : ''}</div>
+          <div class="podium-loc">📍 ${escapeHtml(p.district || 'Kerala')}</div>
+          <div class="podium-score">${metric}</div>
+        </div>`;
+      }).join('');
+
+      // Full Table
+      const tbody = document.getElementById('lb-tbody');
+      tbody.innerHTML = rows.map((r) => {
+        const lg = getLeagueForScore(r.score);
+        const cBadge = CHAR_BADGES[r.character] || '🏃';
+        const medal = r.rank === 1 ? '🥇 ' : r.rank === 2 ? '🥈 ' : r.rank === 3 ? '🥉 ' : '';
+        return `<tr class="${r.isYou ? 'is-you' : ''}">
+          <th scope="row">${cBadge} ${escapeHtml(r.name)}${r.isYou ? '<span class="you-tag">YOU</span>' : ''}<div style="font-size:0.71rem; color:#5c6760; font-weight:600;">${escapeHtml(r.district || 'Kerala')}</div></th>
+          <td data-col="rank"><strong>${medal}#${r.rank}</strong> <span class="tier-dot" title="${lg.name} League">${lg.icon}</span></td>
+          <td data-col="score"><strong>${r.score.toLocaleString()}</strong></td>
+          <td data-col="dist">${r.distance.toLocaleString()}m</td>
+          <td data-col="coco">🥥 ${r.coconuts.toLocaleString()}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    async function shareLeaderboardScore(customScore = null, customDist = null) {
+      const summary = getPlayerRankSummary();
+      const sc = customScore !== null ? Math.floor(customScore) : Math.floor(save.bestScore);
+      const ds = customDist !== null ? Math.floor(customDist) : Math.floor(save.bestDistance);
+      const shareUrl = 'https://keralarun.vercel.app/';
+      const text = `🌴 ${save.playerName} scored ${sc.toLocaleString()} pts (${ds}m) in Kerala Run — Rank #${summary.rank} (${summary.league.icon} ${summary.league.name} League)! Can you beat my score?`;
+      try {
+        if (navigator.share) {
+          await navigator.share({ title: 'Kerala Run Leaderboard', text, url: shareUrl });
+          return;
+        }
+      } catch {}
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(`${text} ${shareUrl}`);
+          showToast('📋 Score card copied to clipboard! Share it with friends!');
+          return;
+        }
+      } catch {}
+      showToast(text);
+    }
+
+    function updateLiveRankHud() {
+      const curScore = Math.floor(state.score);
+      const liveEntry = getPlayerSelfEntry(curScore, state.distance, state.runCoconuts);
+      // Compare against non-self rivals so player climbs past every rival in real time!
+      const rivals = LOCAL_CHAMPIONS.concat(cloudEntries.filter((e) => e && e.id !== `p_${save.playerId}`));
+      const uniqueMap = new Map();
+      for (const r of rivals) {
+        const prev = uniqueMap.get(r.id);
+        if (!prev || r.score > prev.score) uniqueMap.set(r.id, r);
+      }
+      const sortedRivals = [...uniqueMap.values()].sort((a, b) => b.score - a.score);
+      let rank = 1;
+      let nextRival = null;
+      for (let i = 0; i < sortedRivals.length; i++) {
+        if (sortedRivals[i].score > curScore) {
+          rank = i + 2;
+          nextRival = sortedRivals[i];
+        }
+      }
+      if (rank < liveRunRank && liveRunRank <= sortedRivals.length + 1 && curScore > 200) {
+        const passed = sortedRivals[rank - 1];
+        if (passed) {
+          AudioEngine.sfxCoin();
+          showToast(`🔥 Overtook ${passed.name}! Now Rank #${rank}!`, 1700);
+        }
+      }
+      liveRunRank = rank;
+      elRivalTxt.textContent = nextRival
+        ? `#${rank} • Beat ${nextRival.name.split(' ')[0]} (${nextRival.score.toLocaleString()})`
+        : `👑 #1 Village Leader!`;
+      return liveEntry;
+    }
 
     let toastTimeout = null;
     function showToast(msg, ms = 2200) {
@@ -2624,6 +3450,13 @@
 
     function syncMenuStats() {
       document.getElementById('menu-best').textContent = Math.floor(save.bestScore).toLocaleString();
+      const rankSummary = getPlayerRankSummary();
+      const rankTagEl = document.getElementById('menu-rank-tag');
+      if (rankTagEl) {
+        rankTagEl.textContent = save.bestScore > 0
+          ? `#${rankSummary.rank} ${rankSummary.league.icon}`
+          : `${rankSummary.league.icon} ${rankSummary.league.name}`;
+      }
       document.getElementById('menu-coco').textContent = save.coconuts.toLocaleString();
       document.getElementById('shop-coco-bal').textContent = save.coconuts.toLocaleString();
       renderQuickCharPicker();
@@ -2818,6 +3651,8 @@
       state.bonusIndex = 0;
       state.bonusStage = null;
       state.bonusTimer = 0;
+      liveRunRank = 99;
+      updateLiveRankHud();
 
       runner.shieldAura.visible = false;
       runner.umbrellaProp.visible = false;
@@ -2905,24 +3740,55 @@
 
       const finalScore = Math.floor(state.score);
       const finalDist = Math.floor(state.distance);
+      const prevRank = save.bestScore > 0 ? getPlayerRankSummary().rank : null;
       recordMissionEvent('distance', finalDist, true);
 
       const isNewBest = finalScore > save.bestScore;
       if (isNewBest) {
         save.bestScore = finalScore;
+        save.bestRunCoconuts = Math.max(save.bestRunCoconuts || 0, state.runCoconuts);
         state.celebrateTimer = 1.6;
       }
       if (finalDist > save.bestDistance) save.bestDistance = finalDist;
       save.coconuts += state.runCoconuts;
+      save.totalRuns = (save.totalRuns || 0) + 1;
+      save.totalDistance = (save.totalDistance || 0) + finalDist;
+      save.totalCoconutsEarned = (save.totalCoconutsEarned || 0) + state.runCoconuts;
+      if (!Array.isArray(save.runHistory)) save.runHistory = [];
+      save.runHistory.push({
+        score: finalScore,
+        distance: finalDist,
+        coconuts: state.runCoconuts,
+        character: save.character,
+        date: todayKey(),
+        ts: Date.now()
+      });
+      save.runHistory.sort((a, b) => b.score - a.score);
+      if (save.runHistory.length > 25) save.runHistory.length = 25;
+
       persistSave();
       syncMenuStats();
+
+      // Calculate rank & sync live to Vercel leaderboard API
+      const runStandings = getMergedStandings('overall', 'score', getPlayerSelfEntry(finalScore, finalDist, state.runCoconuts));
+      const thisRunRow = runStandings.find((r) => r.isYou);
+      const thisRunRank = thisRunRow ? thisRunRow.rank : 1;
+      const summary = getPlayerRankSummary();
+      const climbed = prevRank && summary.rank < prevRank ? ` • ▲ +${prevRank - summary.rank} Rank!` : '';
+
+      document.getElementById('go-rank-line').textContent =
+        `This Run: #${thisRunRank} • Best: #${summary.rank}${climbed}`;
+      document.getElementById('go-league-pill').textContent =
+        `${summary.league.icon} ${summary.league.name} League`;
+
+      submitScoreToCloud(save.bestScore, save.bestDistance, save.bestRunCoconuts || state.runCoconuts);
 
       document.getElementById('go-reason').textContent = reason;
       document.getElementById('go-score').textContent = finalScore.toLocaleString();
       document.getElementById('go-dist').textContent = finalDist + 'm';
       document.getElementById('go-coco').textContent = '+' + state.runCoconuts;
       document.getElementById('go-best-msg').textContent = isNewBest
-        ? '🎉 NEW VILLAGE RECORD!'
+        ? `🎉 NEW PERSONAL RECORD! Promoted to Rank #${summary.rank}!`
         : `Best Score: ${save.bestScore.toLocaleString()} • Wallet: 🥥 ${save.coconuts.toLocaleString()}`;
 
       elHud.hidden = true;
@@ -3085,6 +3951,68 @@
     });
 
     // Menu & Modal Button Wiring
+    function openLeaderboardModal() {
+      renderLeaderboardModal();
+      document.getElementById('dlg-leaderboard').showModal();
+      fetchCloudLeaderboard(activeLbTab === 'daily' ? 'daily' : 'all');
+    }
+    document.getElementById('btn-open-leaderboard').addEventListener('click', openLeaderboardModal);
+    document.getElementById('btn-top-leaderboard').addEventListener('click', openLeaderboardModal);
+    document.getElementById('btn-go-leaderboard').addEventListener('click', () => {
+      dlgGameOver.close();
+      returnToMenu();
+      openLeaderboardModal();
+    });
+    document.getElementById('btn-lb-refresh').addEventListener('click', () => {
+      fetchCloudLeaderboard(activeLbTab === 'daily' ? 'daily' : 'all');
+      renderLeaderboardModal();
+      showToast('↻ Leaderboard synced!');
+    });
+    document.getElementById('btn-lb-share').addEventListener('click', () => shareLeaderboardScore());
+    document.getElementById('btn-go-share').addEventListener('click', () => shareLeaderboardScore(state.score, state.distance));
+
+    document.getElementById('lb-profile-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const rawName = document.getElementById('lb-player-name').value
+        .replace(/[^\p{L}\p{N}\s._-]/gu, '')
+        .trim()
+        .slice(0, 16);
+      save.playerName = rawName.length >= 2 ? rawName : 'Village Runner';
+      save.playerDistrict = document.getElementById('lb-player-district').value || 'Alappuzha';
+      persistSave();
+      AudioEngine.sfxCoin();
+      renderLeaderboardModal();
+      syncMenuStats();
+      if (save.bestScore > 0) {
+        submitScoreToCloud(save.bestScore, save.bestDistance, save.bestRunCoconuts || 0);
+      }
+      showToast(`✓ Profile saved as ${save.playerName} (${save.playerDistrict})`);
+    });
+
+    document.querySelectorAll('[data-lbtab]').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        activeLbTab = tab.dataset.lbtab;
+        tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        renderLeaderboardModal();
+        if (activeLbTab !== 'career') {
+          fetchCloudLeaderboard(activeLbTab === 'daily' ? 'daily' : 'all');
+        }
+      });
+    });
+
+    document.querySelectorAll('[data-lbsort]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeLbSort = btn.dataset.lbsort;
+        renderLeaderboardModal();
+      });
+    });
+
+    // Background sync with live Vercel leaderboard on boot
+    fetchCloudLeaderboard('all');
+    if (save.bestScore > 0) {
+      submitScoreToCloud(save.bestScore, save.bestDistance, save.bestRunCoconuts || 0);
+    }
+
     document.getElementById('btn-play').addEventListener('click', startRun);
     document.getElementById('btn-open-shop').addEventListener('click', () => {
       renderShop();
@@ -3597,6 +4525,7 @@
       elDist.textContent = Math.floor(state.distance);
       elCoco.textContent = state.runCoconuts;
       elBonusM.textContent = Math.max(0, Math.ceil(state.nextBonusDist - state.distance));
+      updateLiveRankHud();
       elStumble.hidden = state.stumbleTimer <= 0;
       if (state.stumbleTimer > 0) elStumbleT.textContent = state.stumbleTimer.toFixed(1);
 
