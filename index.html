@@ -440,6 +440,45 @@
       align-items: center;
       pointer-events: auto;
     }
+    .start-name-row {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: rgba(18, 32, 24, 0.84);
+      padding: 0.3rem 0.38rem 0.3rem 0.82rem;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255, 209, 102, 0.52);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.22);
+      width: min(100%, 315px);
+    }
+    .start-name-row label {
+      font-size: 0.95rem;
+      color: #ffd166;
+      flex: none;
+    }
+    .start-name-input {
+      flex: 1;
+      min-inline-size: 0;
+      background: rgba(255, 250, 238, 0.96);
+      color: #1b241e;
+      border: none;
+      border-radius: 999px;
+      padding: 0.42rem 0.85rem;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 800;
+      min-block-size: 36px;
+      outline: none;
+    }
+    .start-name-input:focus {
+      box-shadow: 0 0 0 2.5px #ffb703;
+    }
+    .start-name-input::placeholder {
+      color: #6f7a72;
+      font-weight: 600;
+    }
     .char-picker {
       display: flex;
       gap: 0.35rem;
@@ -1192,6 +1231,10 @@
         <button type="button" class="char-btn active" data-char="boy">🏃‍♂️ Achu (Boy)</button>
         <button type="button" class="char-btn" data-char="girl">🏃‍♀️ Meera (Girl)</button>
       </div>
+      <div class="start-name-row">
+        <label for="start-name-input" title="Your Runner Name">👤</label>
+        <input type="text" id="start-name-input" class="start-name-input" maxlength="16" placeholder="Enter your name" aria-label="Enter your runner name" autocomplete="nickname" enterkeyhint="go" />
+      </div>
       <button type="button" class="btn-primary" id="btn-play">▶ RUN NOW</button>
       <div class="menu-bar">
         <button type="button" class="btn-secondary" id="btn-open-leaderboard">🏆 Leaderboard</button>
@@ -1386,6 +1429,7 @@
     <div class="dlg-header">
       <h1 id="pause-title">⏸ Game Paused</h1>
     </div>
+    <p style="margin:0 0 0.65rem; font-size:0.84rem; color:#4a5750; font-weight:600;">Double-tap your runner (or press <code>P</code>) anytime to resume!</p>
     <div id="pause-missions-mini" style="margin-bottom:0.75rem;"></div>
     <div class="dlg-actions">
       <button type="button" class="btn-primary" id="btn-resume" autofocus>▶ Resume</button>
@@ -4016,6 +4060,10 @@
       }
       document.getElementById('menu-coco').textContent = save.coconuts.toLocaleString();
       document.getElementById('shop-coco-bal').textContent = save.coconuts.toLocaleString();
+      const startNameEl = document.getElementById('start-name-input');
+      if (startNameEl && document.activeElement !== startNameEl) {
+        startNameEl.value = (save.playerName && save.playerName !== 'Village Runner') ? save.playerName : '';
+      }
       renderQuickCharPicker();
       const canClaimDaily = save.dailyRewardLastDate !== todayKey();
       document.getElementById('daily-dot').hidden = !canClaimDaily;
@@ -4164,7 +4212,29 @@
     // =========================================================================
     // RUN FLOW, POWER-UPS & COLLISIONS
     // =========================================================================
+    function sanitizeRunnerName(raw) {
+      const cleaned = String(raw || '')
+        .replace(/[^\p{L}\p{N}\s._-]/gu, '')
+        .trim()
+        .slice(0, 16);
+      return cleaned.length >= 2 ? cleaned : 'Village Runner';
+    }
+
+    function applyStartScreenName() {
+      const input = document.getElementById('start-name-input');
+      if (!input) return;
+      const typed = input.value.trim();
+      if (typed.length >= 2) {
+        save.playerName = sanitizeRunnerName(typed);
+        persistSave();
+      } else if (!save.playerName) {
+        save.playerName = 'Village Runner';
+        persistSave();
+      }
+    }
+
     function startRun() {
+      applyStartScreenName();
       AudioEngine.ensure();
       if (!save.tutorialSeen) {
         save.tutorialSeen = true;
@@ -4226,7 +4296,7 @@
 
       elStart.hidden = true;
       elHud.hidden = false;
-      showToast('🌴 Kerala Run! Next bonus festival at 500 m!');
+      showToast(`🌴 Let's go, ${save.playerName || 'Runner'}! Double-tap character to pause`);
     }
 
     function activatePowerup(type) {
@@ -4370,7 +4440,7 @@
       syncMenuStats();
     }
 
-    function togglePause() {
+    function togglePause(fromDoubleTap = false) {
       const dlgPause = document.getElementById('dlg-pause');
       if (state.mode === 'playing') {
         state.mode = 'paused';
@@ -4382,9 +4452,15 @@
            </div>`
         ).join('');
         if (!dlgPause.open) dlgPause.showModal();
+        if (fromDoubleTap) AudioEngine.sfxCoin(1);
       } else if (state.mode === 'paused') {
         if (dlgPause.open) dlgPause.close();
         state.mode = 'playing';
+        if (fromDoubleTap) {
+          AudioEngine.ensure();
+          AudioEngine.sfxCoin(4);
+          showToast('▶ Resumed! Keep running!', 1100);
+        }
       }
     }
 
@@ -4501,6 +4577,31 @@
     });
 
     let touchStartX = 0, touchStartY = 0, touchConsumed = false;
+    let lastTapTime = 0, lastTapX = 0, lastTapY = 0;
+
+    function isNearRunnerOnScreen(clientX, clientY) {
+      // Check generous hit zone around the runner (or lower-center play area where the character runs)
+      const w = window.innerWidth || 1280;
+      const h = window.innerHeight || 800;
+      return clientX >= w * 0.14 && clientX <= w * 0.86 && clientY >= h * 0.22 && clientY <= h * 0.94;
+    }
+
+    function registerTapForDoublePause(clientX, clientY) {
+      if (state.mode !== 'playing' && state.mode !== 'paused') return false;
+      const now = performance.now();
+      const dtTap = now - lastTapTime;
+      const dist = Math.hypot(clientX - lastTapX, clientY - lastTapY);
+      if (dtTap > 40 && dtTap < 330 && dist < 56 && isNearRunnerOnScreen(clientX, clientY)) {
+        lastTapTime = 0;
+        togglePause(true);
+        return true;
+      }
+      lastTapTime = now;
+      lastTapX = clientX;
+      lastTapY = clientY;
+      return false;
+    }
+
     canvas.addEventListener('touchstart', (e) => {
       AudioEngine.ensure();
       if (e.touches.length > 0) {
@@ -4516,16 +4617,69 @@
       const dy = e.touches[0].clientY - touchStartY;
       if (Math.hypot(dx, dy) < 25) return;
       touchConsumed = true;
+      lastTapTime = 0; // cancel pending double-tap if user swiped
       if (Math.abs(dx) > Math.abs(dy)) moveLane(dx > 0 ? 1 : -1);
       else if (dy < 0) doJump();
       else doSlide();
     }, { passive: true });
 
-    canvas.addEventListener('touchend', () => {
-      if (!touchConsumed && state.mode === 'playing' && state.bonusStage === 'vallam') {
-        handleVallamRowTap();
+    canvas.addEventListener('touchend', (e) => {
+      if (!touchConsumed) {
+        const t = e.changedTouches && e.changedTouches[0];
+        if (t && state.mode === 'playing' && state.bonusStage !== 'vallam') {
+          registerTapForDoublePause(t.clientX, t.clientY);
+          return;
+        }
+        if (state.mode === 'playing' && state.bonusStage === 'vallam') {
+          handleVallamRowTap();
+        }
       }
     }, { passive: true });
+
+    // Desktop double-click on the character/canvas pauses during play
+    canvas.addEventListener('dblclick', (e) => {
+      if (state.mode === 'playing' && state.bonusStage !== 'vallam' && state.bonusStage !== 'chaya') {
+        if (isNearRunnerOnScreen(e.clientX, e.clientY)) togglePause(true);
+      }
+    });
+
+    // Double-tap / double-click on Pause dialog (outside buttons) resumes right back into the run!
+    const dlgPauseEl = document.getElementById('dlg-pause');
+    dlgPauseEl.addEventListener('dblclick', (e) => {
+      if (state.mode === 'paused' && !e.target.closest('button')) {
+        togglePause(true);
+      }
+    });
+    let pauseLastTap = 0;
+    dlgPauseEl.addEventListener('touchend', (e) => {
+      if (state.mode !== 'paused' || e.target.closest('button')) return;
+      const now = performance.now();
+      if (now - pauseLastTap > 40 && now - pauseLastTap < 330) {
+        pauseLastTap = 0;
+        e.preventDefault();
+        togglePause(true);
+      } else {
+        pauseLastTap = now;
+      }
+    });
+
+    // Start-screen Runner Name input wiring (live save + press Enter to start)
+    const startNameInput = document.getElementById('start-name-input');
+    startNameInput.addEventListener('input', () => {
+      const cleaned = startNameInput.value.replace(/[^\p{L}\p{N}\s._-]/gu, '').slice(0, 16);
+      if (cleaned !== startNameInput.value) startNameInput.value = cleaned;
+      if (cleaned.trim().length >= 2) {
+        save.playerName = cleaned.trim();
+        persistSave();
+      }
+    });
+    startNameInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        startNameInput.blur();
+        startRun();
+      }
+    });
 
     document.getElementById('btn-vallam-row').addEventListener('click', handleVallamRowTap);
     document.querySelectorAll('[data-snack]').forEach((btn) => {
