@@ -1,0 +1,3692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <title>Kerala Run — 3D Village Endless Runner</title>
+  <style>
+    :root {
+      --target-size: 28px;
+      --gold: #ffb703;
+      --gold-deep: #e07a00;
+      --leaf: #2d6a4f;
+      --leaf-bright: #40916c;
+      --terracotta: #bc4749;
+      --cream: #fff8eb;
+      --ink: #1f2421;
+      --panel-bg: rgba(255, 248, 235, 0.97);
+      --shadow: 0 12px 32px rgba(20, 35, 25, 0.3);
+    }
+    @media (pointer: coarse) {
+      :root { --target-size: 44px; }
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: #8ecae6;
+      color: var(--ink);
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      overflow: hidden;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      overflow-wrap: break-word;
+    }
+    h1, h2, h3 { text-wrap: balance; margin: 0; }
+    p, li { text-wrap: pretty; }
+    button {
+      font-family: inherit;
+      min-block-size: var(--target-size);
+      min-inline-size: var(--target-size);
+      cursor: pointer;
+      border: none;
+      border-radius: 14px;
+      font-weight: 700;
+      transition: transform 0.12s ease, filter 0.12s ease, background 0.15s ease;
+    }
+    button:active { transform: scale(0.95); }
+    button:focus-visible {
+      outline: 3px solid var(--gold);
+      outline-offset: 2px;
+    }
+    #game-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* HUD */
+    #hud {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding-top: max(0.65rem, env(safe-area-inset-top, 0px));
+      padding-bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
+      padding-left: max(0.75rem, env(safe-area-inset-left, 0px));
+      padding-right: max(0.75rem, env(safe-area-inset-right, 0px));
+      z-index: 10;
+    }
+    #hud[hidden] { display: none; }
+    .hud-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+    .hud-stats {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .pill {
+      background: rgba(22, 35, 28, 0.8);
+      color: #fff;
+      backdrop-filter: blur(8px);
+      padding: 0.35rem 0.72rem;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: clamp(0.8rem, 2.1vw, 0.98rem);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.32rem;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.18);
+      border: 1.5px solid rgba(255,255,255,0.18);
+    }
+    .pill .val { font-variant-numeric: tabular-nums; }
+    .pill.gold { border-color: rgba(255, 183, 3, 0.65); color: #ffe169; }
+    .pill.bonus-pill { border-color: rgba(6, 214, 160, 0.75); color: #a8ffdf; }
+    .pill.stumble-warn {
+      background: rgba(188, 71, 73, 0.92);
+      border-color: #ffd166;
+      animation: pulseWarn 0.55s infinite alternate;
+    }
+    @keyframes pulseWarn {
+      from { transform: scale(1); }
+      to { transform: scale(1.06); }
+    }
+    .hud-controls {
+      display: flex;
+      gap: 0.4rem;
+      pointer-events: auto;
+    }
+    .icon-btn {
+      position: relative;
+      background: rgba(22, 35, 28, 0.82);
+      color: #fff;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.12rem;
+      border: 1.5px solid rgba(255,255,255,0.22);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+    .icon-btn::after {
+      content: "";
+      position: absolute;
+      inset: -6px;
+    }
+
+    #powerup-bars {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.38rem;
+      margin-top: 0.4rem;
+    }
+    .pu-chip {
+      background: rgba(20, 32, 25, 0.86);
+      color: #fff;
+      padding: 0.28rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      border: 1.5px solid rgba(255, 209, 102, 0.55);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.22);
+    }
+    .pu-track {
+      width: 56px;
+      height: 7px;
+      background: rgba(255,255,255,0.22);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .pu-fill {
+      height: 100%;
+      background: var(--gold);
+      width: 100%;
+    }
+
+    /* Bonus Stage Interactive HUD Widgets */
+    #bonus-hud {
+      align-self: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      pointer-events: auto;
+      max-width: 94vw;
+    }
+    #bonus-hud[hidden] { display: none; }
+    .bonus-card {
+      background: rgba(22, 35, 28, 0.9);
+      color: #fff8eb;
+      border: 2.5px solid var(--gold);
+      border-radius: 20px;
+      padding: 0.65rem 1.1rem;
+      text-align: center;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(8px);
+    }
+    .bonus-title {
+      font-weight: 900;
+      font-size: 1.05rem;
+      color: #ffd166;
+      margin-bottom: 0.25rem;
+    }
+
+    /* Vallam Kali Rhythm Bar */
+    #vallam-widget[hidden], #pookalam-widget[hidden], #chaya-widget[hidden] { display: none; }
+    .rhythm-track {
+      position: relative;
+      width: min(76vw, 280px);
+      height: 22px;
+      background: rgba(255,255,255,0.16);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 0.35rem auto;
+      border: 1.5px solid rgba(255,255,255,0.3);
+    }
+    .rhythm-zone {
+      position: absolute;
+      left: 66%;
+      width: 22%;
+      top: 0;
+      bottom: 0;
+      background: rgba(6, 214, 160, 0.55);
+      border-left: 2px solid #06d6a0;
+      border-right: 2px solid #06d6a0;
+    }
+    .rhythm-cursor {
+      position: absolute;
+      top: 2px;
+      bottom: 2px;
+      width: 12px;
+      border-radius: 99px;
+      background: #ffb703;
+      left: 0%;
+    }
+    .row-btn {
+      background: linear-gradient(180deg, #06d6a0, #049a73);
+      color: #09221a;
+      padding: 0.48rem 1.25rem;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      font-weight: 900;
+      margin-top: 0.25rem;
+      box-shadow: 0 4px 0 #03664c;
+    }
+
+    /* Onam Pookalam Carpet Widget */
+    .pookalam-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      margin-top: 0.25rem;
+      flex-wrap: wrap;
+    }
+    .pookalam-rings {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .fl-badge {
+      padding: 0.25rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      background: rgba(255,255,255,0.14);
+      border: 1.5px solid rgba(255,255,255,0.3);
+    }
+    .fl-badge.done {
+      background: rgba(6, 214, 160, 0.35);
+      border-color: #06d6a0;
+    }
+
+    /* Chaya Break Mini-game Widget */
+    #chaya-widget {
+      background: rgba(255, 248, 235, 0.96);
+      color: var(--ink);
+      border: 3px solid var(--gold);
+      border-radius: 22px;
+      padding: 0.85rem 1rem;
+      width: min(92vw, 430px);
+      box-shadow: var(--shadow);
+    }
+    .customers-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.45rem;
+      margin: 0.55rem 0;
+    }
+    .cust-card {
+      background: #fff;
+      border: 2px solid rgba(45, 106, 79, 0.25);
+      border-radius: 14px;
+      padding: 0.45rem 0.3rem;
+      text-align: center;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+    .cust-card.active-order {
+      border-color: #fb8500;
+      background: #fff4db;
+      transform: scale(1.04);
+    }
+    .snack-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.45rem;
+      margin-top: 0.45rem;
+    }
+    .snack-btn {
+      background: #1b4332;
+      color: #fff8eb;
+      padding: 0.55rem 0.5rem;
+      border-radius: 12px;
+      font-size: 0.86rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+    }
+    .snack-btn:hover { background: #2d6a4f; }
+
+    #toast-banner {
+      align-self: center;
+      background: linear-gradient(135deg, #2d6a4f, #1b4332);
+      color: #fff8eb;
+      padding: 0.5rem 1.15rem;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: clamp(0.85rem, 2.3vw, 1.04rem);
+      box-shadow: var(--shadow);
+      border: 2px solid var(--gold);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      text-align: center;
+      max-width: 92vw;
+    }
+    #toast-banner.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Start Screen Overlay */
+    #start-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 15;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: max(0.85rem, env(safe-area-inset-top, 0px));
+      padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px));
+      padding-left: max(0.9rem, env(safe-area-inset-left, 0px));
+      padding-right: max(0.9rem, env(safe-area-inset-right, 0px));
+      pointer-events: none;
+    }
+    #start-screen[hidden] { display: none; }
+    .start-header {
+      width: 100%;
+      max-width: 780px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: auto;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .title-card {
+      text-align: center;
+      pointer-events: auto;
+      background: linear-gradient(180deg, rgba(255,248,235,0.93), rgba(255,240,210,0.89));
+      padding: 0.8rem 1.5rem;
+      border-radius: 24px;
+      border: 3px solid var(--gold);
+      box-shadow: var(--shadow);
+      max-width: 92vw;
+    }
+    .title-card h1 {
+      font-size: clamp(1.9rem, 5.8vw, 3.1rem);
+      color: #1b4332;
+      letter-spacing: -0.02em;
+      text-shadow: 0 2px 0 #ffe169;
+    }
+    .title-card p {
+      margin: 0.18rem 0 0;
+      font-weight: 700;
+      color: #7f4f24;
+      font-size: clamp(0.82rem, 2.1vw, 0.98rem);
+    }
+    .start-footer {
+      width: 100%;
+      max-width: 580px;
+      display: flex;
+      flex-direction: column;
+      gap: 0.58rem;
+      align-items: center;
+      pointer-events: auto;
+    }
+    .char-picker {
+      display: flex;
+      gap: 0.35rem;
+      background: rgba(22, 35, 28, 0.84);
+      padding: 0.32rem;
+      border-radius: 999px;
+      backdrop-filter: blur(8px);
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .char-btn {
+      background: transparent;
+      color: #fff;
+      padding: 0.4rem 0.9rem;
+      border-radius: 999px;
+      font-size: 0.88rem;
+    }
+    .char-btn.active {
+      background: var(--gold);
+      color: #1f2421;
+    }
+    .btn-primary {
+      background: linear-gradient(180deg, #ffb703, #fb8500);
+      color: #1f2421;
+      font-size: clamp(1.12rem, 3vw, 1.35rem);
+      padding: 0.8rem 2.3rem;
+      border-radius: 999px;
+      box-shadow: 0 6px 0 #c35f00, 0 12px 24px rgba(0,0,0,0.28);
+      width: min(100%, 300px);
+      letter-spacing: 0.02em;
+    }
+    .btn-primary:hover { filter: brightness(1.05); }
+    .btn-secondary {
+      position: relative;
+      background: var(--cream);
+      color: #1b4332;
+      padding: 0.52rem 0.95rem;
+      border: 2px solid #2d6a4f;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.14);
+      font-size: 0.88rem;
+    }
+    .badge-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #e63946;
+      margin-left: 4px;
+      vertical-align: middle;
+    }
+    .menu-bar {
+      display: flex;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    /* Native Modal Dialogs */
+    dialog {
+      border: 3px solid var(--gold);
+      border-radius: 24px;
+      background: var(--panel-bg);
+      color: var(--ink);
+      padding: 1.25rem;
+      width: min(93vw, 510px);
+      max-height: 86dvh;
+      overflow-y: auto;
+      box-shadow: var(--shadow);
+    }
+    dialog:modal { overscroll-behavior: contain; }
+    dialog::backdrop {
+      background: rgba(15, 28, 20, 0.64);
+      backdrop-filter: blur(4px);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+    .dlg-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.8rem;
+      border-bottom: 2px solid rgba(45, 106, 79, 0.16);
+      padding-bottom: 0.5rem;
+    }
+    .dlg-header h1 {
+      font-size: 1.38rem;
+      color: #1b4332;
+    }
+    .dlg-close {
+      background: rgba(45, 106, 79, 0.12);
+      color: #1b4332;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      font-size: 1.1rem;
+    }
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+      margin: 0.75rem 0;
+    }
+    .stat-box {
+      background: #fff;
+      border: 1.5px solid rgba(45, 106, 79, 0.22);
+      border-radius: 14px;
+      padding: 0.55rem 0.35rem;
+      text-align: center;
+    }
+    .stat-box .lbl {
+      font-size: 0.72rem;
+      color: #5c6760;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .stat-box .num {
+      font-size: 1.2rem;
+      font-weight: 900;
+      color: #1b4332;
+      margin-top: 0.12rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .tut-grid {
+      display: grid;
+      gap: 0.55rem;
+      margin: 0.65rem 0 0.9rem;
+    }
+    .tut-item {
+      background: #fff;
+      border-radius: 14px;
+      padding: 0.6rem 0.8rem;
+      border-left: 5px solid var(--leaf-bright);
+      font-size: 0.88rem;
+    }
+    .tut-item strong { color: #1b4332; display: block; margin-bottom: 0.12rem; }
+    .dlg-actions {
+      display: flex;
+      gap: 0.55rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 0.9rem;
+    }
+    .setting-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.6rem 0;
+      border-bottom: 1px solid rgba(0,0,0,0.08);
+      font-weight: 600;
+    }
+
+    /* Shop & Missions Cards */
+    .tab-bar {
+      display: flex;
+      gap: 0.4rem;
+      margin-bottom: 0.8rem;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      flex: 1;
+      background: rgba(45, 106, 79, 0.12);
+      color: #1b4332;
+      padding: 0.45rem 0.6rem;
+      border-radius: 12px;
+      font-size: 0.86rem;
+    }
+    .tab-btn.active {
+      background: #1b4332;
+      color: #fff8eb;
+    }
+    .shop-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 0.6rem;
+    }
+    .shop-item {
+      background: #fff;
+      border: 2px solid rgba(45, 106, 79, 0.2);
+      border-radius: 16px;
+      padding: 0.7rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.45rem;
+    }
+    .shop-item.equipped {
+      border-color: var(--gold-deep);
+      background: #fff9ec;
+    }
+    .swatch {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 2px solid rgba(0,0,0,0.15);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .mission-card {
+      background: #fff;
+      border: 1.5px solid rgba(45, 106, 79, 0.22);
+      border-radius: 14px;
+      padding: 0.65rem 0.8rem;
+      margin-bottom: 0.55rem;
+    }
+    .mission-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 0.9rem;
+      gap: 0.4rem;
+    }
+    .prog-bar {
+      height: 9px;
+      background: rgba(45, 106, 79, 0.14);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 0.4rem;
+    }
+    .prog-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #40916c, #ffb703);
+      border-radius: 99px;
+    }
+    .daily-box {
+      background: linear-gradient(135deg, #fff3d1, #ffe3a3);
+      border: 2px solid var(--gold-deep);
+      border-radius: 16px;
+      padding: 0.75rem 0.9rem;
+      margin-bottom: 0.75rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+  </style>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+    }
+  }
+  </script>
+</head>
+<body>
+  <canvas id="game-canvas" aria-label="Kerala Run 3D game viewport"></canvas>
+
+  <!-- Live Gameplay HUD -->
+  <div id="hud" hidden>
+    <div>
+      <div class="hud-top">
+        <div class="hud-stats">
+          <div class="pill" title="Score">🏆 <span class="val" id="hud-score">0</span><span id="hud-mult" hidden style="color:#ffb703;margin-left:2px;">2×</span></div>
+          <div class="pill" title="Distance">📍 <span><span class="val" id="hud-dist">0</span>m</span></div>
+          <div class="pill gold" title="Golden Coconuts">🥥 <span class="val" id="hud-coco">0</span></div>
+          <div class="pill bonus-pill" id="hud-next-bonus" title="Next Bonus Stage">🎉 <span>Bonus: <span class="val" id="hud-bonus-m">500</span>m</span></div>
+          <div class="pill" id="hud-cycle" title="Time &amp; Weather">☀️ Day</div>
+          <div class="pill stumble-warn" id="hud-stumble" hidden>⚠️ <span>Careful! <span class="val" id="hud-stumble-t">5.0</span>s</span></div>
+        </div>
+        <div class="hud-controls">
+          <button type="button" class="icon-btn" id="btn-hud-mute" aria-label="Toggle sound">🔊</button>
+          <button type="button" class="icon-btn" id="btn-hud-pause" aria-label="Pause game">⏸</button>
+        </div>
+      </div>
+      <div id="powerup-bars">
+        <div class="pu-chip" id="pu-chip-shield" hidden>🥥 Shield Ready</div>
+        <div class="pu-chip" id="pu-chip-magnet" hidden>🍌 Magnet <div class="pu-track"><div class="pu-fill" id="pu-fill-magnet"></div></div></div>
+        <div class="pu-chip" id="pu-chip-chenda" hidden>🥁 2× Chenda <div class="pu-track"><div class="pu-fill" id="pu-fill-chenda"></div></div></div>
+        <div class="pu-chip" id="pu-chip-umbrella" hidden>☂️ Float <div class="pu-track"><div class="pu-fill" id="pu-fill-umbrella"></div></div></div>
+      </div>
+    </div>
+
+    <!-- Active Bonus Stage Center Overlay -->
+    <div id="bonus-hud" hidden>
+      <div class="bonus-card" id="bonus-header-card">
+        <div class="bonus-title" id="bonus-stage-title">🛶 Vallam Kali</div>
+        <div style="font-size:0.84rem;" id="bonus-stage-sub">Tap in rhythm to row faster &amp; collect coconuts! (<span id="bonus-time-left">15</span>s)</div>
+
+        <!-- 1. Vallam Kali Rhythm Widget -->
+        <div id="vallam-widget" hidden>
+          <div class="rhythm-track">
+            <div class="rhythm-zone"></div>
+            <div class="rhythm-cursor" id="vallam-cursor"></div>
+          </div>
+          <button type="button" class="row-btn" id="btn-vallam-row">🛶 ROW! (Tap / Space)</button>
+        </div>
+
+        <!-- 3. Onam Pookalam Flower Carpet Widget -->
+        <div id="pookalam-widget" hidden>
+          <div class="pookalam-row">
+            <svg width="64" height="64" viewBox="0 0 64 64" aria-label="Onam Pookalam progress">
+              <circle cx="32" cy="32" r="29" id="pk-ring-orange" fill="#3a4a40" stroke="#fff8eb" stroke-width="1.5"/>
+              <circle cx="32" cy="32" r="22" id="pk-ring-white" fill="#2c3a32" stroke="#fff8eb" stroke-width="1.5"/>
+              <circle cx="32" cy="32" r="15" id="pk-ring-yellow" fill="#243029" stroke="#fff8eb" stroke-width="1.5"/>
+              <circle cx="32" cy="32" r="8"  id="pk-ring-red" fill="#1b241f" stroke="#fff8eb" stroke-width="1.5"/>
+            </svg>
+            <div class="pookalam-rings" id="pookalam-counts"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. Chaya Break 15-Second Tea Shop Mini-Game -->
+      <div id="chaya-widget" hidden>
+        <div style="display:flex; justify-content:space-between; align-items:center; font-weight:900; color:#1b4332;">
+          <span>☕ Chaya Break! Serve the highlighted customer</span>
+          <span style="color:#bc4749;"><span id="chaya-timer">15</span>s</span>
+        </div>
+        <div class="customers-row" id="chaya-customers"></div>
+        <div class="snack-grid">
+          <button type="button" class="snack-btn" data-snack="chaya">☕ Meter Chaya (1)</button>
+          <button type="button" class="snack-btn" data-snack="pazhampori">🍌 Pazham Pori (2)</button>
+          <button type="button" class="snack-btn" data-snack="vada">🧆 Parippu Vada (3)</button>
+          <button type="button" class="snack-btn" data-snack="unniyappam">🍯 Unniyappam (4)</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast-banner" role="status" aria-live="polite"></div>
+  </div>
+
+  <!-- Start Menu -->
+  <section id="start-screen" aria-label="Main Menu">
+    <div style="width:100%; display:flex; flex-direction:column; align-items:center; gap:0.65rem;">
+      <div class="start-header">
+        <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+          <div class="pill">🏆 Best: <span class="val" id="menu-best">0</span></div>
+          <div class="pill gold">🥥 <span class="val" id="menu-coco">0</span></div>
+        </div>
+        <div style="display:flex; gap:0.45rem;">
+          <button type="button" class="icon-btn" id="btn-menu-mute" aria-label="Toggle sound">🔊</button>
+          <button type="button" class="icon-btn" id="btn-menu-settings" aria-label="Settings">⚙️</button>
+        </div>
+      </div>
+
+      <div class="title-card">
+        <h1>🌴 KERALA RUN</h1>
+        <p>Dash through village lanes, paddy fields, backwaters &amp; festivals!</p>
+      </div>
+    </div>
+
+    <div class="start-footer">
+      <div class="char-picker" role="group" aria-label="Quick Character Switch" id="quick-char-picker">
+        <button type="button" class="char-btn active" data-char="boy">🏃‍♂️ Achu (Boy)</button>
+        <button type="button" class="char-btn" data-char="girl">🏃‍♀️ Meera (Girl)</button>
+      </div>
+      <button type="button" class="btn-primary" id="btn-play">▶ RUN NOW</button>
+      <div class="menu-bar">
+        <button type="button" class="btn-secondary" id="btn-open-shop">🛍️ Shop</button>
+        <button type="button" class="btn-secondary" id="btn-open-missions">🎯 Missions &amp; Daily <span id="daily-dot" class="badge-dot" hidden></span></button>
+        <button type="button" class="btn-secondary" id="btn-open-tutorial">📖 How to Play</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Shop Modal (Coconuts Only — Zero Real-Money Purchases) -->
+  <dialog id="dlg-shop" closedby="any" aria-labelledby="shop-title">
+    <div class="dlg-header">
+      <h1 id="shop-title">🛍️ Village Shop</h1>
+      <div style="display:flex; align-items:center; gap:0.5rem;">
+        <span class="pill gold" style="font-size:0.88rem;">🥥 <span id="shop-coco-bal">0</span></span>
+        <form method="dialog"><button value="close" class="dlg-close" aria-label="Close shop">✕</button></form>
+      </div>
+    </div>
+    <p style="margin:0 0 0.65rem; font-size:0.84rem; color:#4a5750;">Unlock characters, mundu outfits &amp; snake boats using golden coconuts earned on your runs!</p>
+    <div class="tab-bar" role="tablist">
+      <button type="button" class="tab-btn active" data-shoptab="characters">🏃 Runners</button>
+      <button type="button" class="tab-btn" data-shoptab="outfits">👕 Outfits</button>
+      <button type="button" class="tab-btn" data-shoptab="boats">🛶 Snake Boats</button>
+    </div>
+    <div class="shop-grid" id="shop-items-container"></div>
+  </dialog>
+
+  <!-- Missions & Daily Reward/Challenge Modal -->
+  <dialog id="dlg-missions" closedby="any" aria-labelledby="mis-title">
+    <div class="dlg-header">
+      <h1 id="mis-title">🎯 Missions &amp; Daily</h1>
+      <form method="dialog"><button value="close" class="dlg-close" aria-label="Close missions">✕</button></form>
+    </div>
+    <div class="daily-box">
+      <div>
+        <strong style="color:#7f4f24; display:block;" id="daily-reward-title">🎁 Daily Village Gift</strong>
+        <span style="font-size:0.83rem;" id="daily-reward-desc">Claim free golden coconuts every day!</span>
+      </div>
+      <button type="button" class="btn-primary" id="btn-claim-daily" style="width:auto; padding:0.5rem 1.1rem; font-size:0.92rem;">Claim</button>
+    </div>
+
+    <div class="mission-card" style="border-color:#e07a00; background:#fffaf0;">
+      <div class="mission-top">
+        <span id="daily-chal-text">🌟 Daily Challenge</span>
+        <span style="color:#e07a00;" id="daily-chal-rew">+120 🥥</span>
+      </div>
+      <div class="prog-bar"><div class="prog-fill" id="daily-chal-bar" style="width:0%"></div></div>
+      <div style="font-size:0.76rem; color:#5c6760; margin-top:0.25rem;" id="daily-chal-prog">0 / 0</div>
+    </div>
+
+    <h2 style="font-size:1.05rem; color:#1b4332; margin:0.75rem 0 0.45rem;">Active Village Missions (3)</h2>
+    <div id="missions-list"></div>
+  </dialog>
+
+  <!-- Tutorial Modal -->
+  <dialog id="dlg-tutorial" closedby="any" aria-labelledby="tut-title">
+    <div class="dlg-header">
+      <h1 id="tut-title">📖 How to Play</h1>
+      <form method="dialog"><button value="close" class="dlg-close" aria-label="Close tutorial">✕</button></form>
+    </div>
+    <div class="tut-grid">
+      <div class="tut-item">
+        <strong>⬅️ ➡️ Change Lanes • ⬆️ Jump • ⬇️ Slide</strong>
+        Mobile: Swipe Left, Right, Up, Down. Desktop: Arrow keys or <code>WASD</code> (<code>P</code> to pause).
+      </div>
+      <div class="tut-item">
+        <strong>🐂 Village Road Obstacles &amp; Stumbles</strong>
+        Jump over handcarts, puddles &amp; fallen coconuts. Slide under branches, festival banners &amp; bamboo poles. Switch lanes around bullock carts, autos, buses &amp; cows. 1 small bump = stumble; 2nd bump within 5s or direct crash ends the run!
+      </div>
+      <div class="tut-item">
+        <strong>🥥 Power-Ups</strong>
+        <b>Tender Coconut</b>: 1-crash shield • <b>Banana Chips</b>: 8s magnet • <b>Chenda Drum</b>: 10s 2× score &amp; faster melam • <b>Umbrella</b>: 5s float!
+      </div>
+      <div class="tut-item">
+        <strong>🎉 Bonus Stages Every 500 m</strong>
+        Experience <b>Vallam Kali</b> snake boat rowing, <b>Monsoon Rush</b>, <b>Onam Pookalam</b> flower carpet, <b>Kite Festival</b> sky rings &amp; <b>Chaya Break</b> tea-shop serving!
+      </div>
+    </div>
+    <form method="dialog" class="dlg-actions">
+      <button value="ok" class="btn-primary" autofocus>Let's Run!</button>
+    </form>
+  </dialog>
+
+  <!-- Pause Modal -->
+  <dialog id="dlg-pause" aria-labelledby="pause-title">
+    <div class="dlg-header">
+      <h1 id="pause-title">⏸ Game Paused</h1>
+    </div>
+    <div id="pause-missions-mini" style="margin-bottom:0.75rem;"></div>
+    <div class="dlg-actions">
+      <button type="button" class="btn-primary" id="btn-resume" autofocus>▶ Resume</button>
+      <button type="button" class="btn-secondary" id="btn-pause-restart">🔄 Restart</button>
+      <button type="button" class="btn-secondary" id="btn-pause-menu">🏠 Main Menu</button>
+    </div>
+  </dialog>
+
+  <!-- Game Over Modal -->
+  <dialog id="dlg-gameover" closedby="none" aria-labelledby="go-title">
+    <div class="dlg-header">
+      <h1 id="go-title">🌴 Run Complete!</h1>
+    </div>
+    <p id="go-reason" style="margin:0; font-weight:700; color:#bc4749;">Watch out on the village road!</p>
+    <div class="stat-grid">
+      <div class="stat-box">
+        <div class="lbl">Score</div>
+        <div class="num" id="go-score">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="lbl">Distance</div>
+        <div class="num" id="go-dist">0m</div>
+      </div>
+      <div class="stat-box">
+        <div class="lbl">Coconuts</div>
+        <div class="num" id="go-coco">+0</div>
+      </div>
+    </div>
+    <p id="go-best-msg" style="text-align:center; font-weight:800; color:#2d6a4f; margin:0.3rem 0;"></p>
+    <div class="dlg-actions">
+      <button type="button" class="btn-primary" id="btn-again" autofocus>▶ Run Again</button>
+      <button type="button" class="btn-secondary" id="btn-go-shop">🛍️ Shop</button>
+      <button type="button" class="btn-secondary" id="btn-go-menu">🏠 Main Menu</button>
+    </div>
+  </dialog>
+
+  <!-- Settings Modal -->
+  <dialog id="dlg-settings" closedby="any" aria-labelledby="set-title">
+    <div class="dlg-header">
+      <h1 id="set-title">⚙️ Settings</h1>
+      <form method="dialog"><button value="close" class="dlg-close" aria-label="Close settings">✕</button></form>
+    </div>
+    <div class="setting-row">
+      <span>Sound &amp; Chenda Beats</span>
+      <button type="button" class="btn-secondary" id="btn-set-mute">On 🔊</button>
+    </div>
+    <div class="setting-row">
+      <span>Graphics Quality</span>
+      <button type="button" class="btn-secondary" id="btn-set-quality">High ✨</button>
+    </div>
+    <div class="setting-row">
+      <span>Tutorial</span>
+      <button type="button" class="btn-secondary" id="btn-set-tut">View Guide</button>
+    </div>
+    <div class="setting-row">
+      <span>Reset Save Data</span>
+      <button type="button" class="btn-secondary" id="btn-set-reset" style="border-color:#bc4749; color:#bc4749;">Reset</button>
+    </div>
+    <form method="dialog" class="dlg-actions">
+      <button value="close" class="btn-primary" autofocus>Done</button>
+    </form>
+  </dialog>
+
+  <script type="module">
+    import * as THREE from 'three';
+
+    // Progressive enhancement light-dismiss fallback for <dialog closedby="any">
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+      const outside = (e, dialog) => {
+        const r = dialog.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      };
+      for (const dialog of document.querySelectorAll('dialog[closedby="any"]')) {
+        let pressedOutside = false;
+        dialog.addEventListener('pointerdown', (e) => { pressedOutside = outside(e, dialog); });
+        dialog.addEventListener('pointerup', (e) => { if (pressedOutside && outside(e, dialog)) dialog.close(); });
+      }
+    }
+
+    const dlgGameOver = document.getElementById('dlg-gameover');
+    dlgGameOver.addEventListener('cancel', (e) => e.preventDefault());
+
+    // =========================================================================
+    // CATALOGS: CHARACTERS, OUTFITS, SNAKE BOATS & MISSIONS
+    // =========================================================================
+    const SHOP_CATALOG = {
+      characters: [
+        { id: 'boy',     name: 'Achu (Boy)',         desc: 'Energetic village sprinter in shirt & folded mundu.', cost: 0,   color: '#219ebc', gender: 'boy' },
+        { id: 'girl',    name: 'Meera (Girl)',       desc: 'Swift village runner with jasmine mullappoo braid.',  cost: 0,   color: '#e63946', gender: 'girl' },
+        { id: 'captain', name: 'Unni (Boat Captain)',desc: 'Backwater champion wearing a traditional headband.',  cost: 120, color: '#fb8500', gender: 'boy', headband: true },
+        { id: 'dancer',  name: 'Ammu (Festival Star)',desc: 'Festive runner adorned with golden kasavu accents.', cost: 150, color: '#9b5de5', gender: 'girl', bindi: true }
+      ],
+      outfits: [
+        { id: 'classic', name: 'Village Breeze',     desc: 'Bright cotton shirt & cream folded mundu.',    cost: 0,   shirtBoy: 0x219ebc, shirtGirl: 0xe63946, mundu: 0xfaf3e0, border: 0xd4a017, swatch: '#219ebc' },
+        { id: 'kasavu',  name: 'Onam Kasavu',        desc: 'Festive ivory silk shirt & gleaming gold kara.', cost: 80,  shirtBoy: 0xfff3b0, shirtGirl: 0xffb703, mundu: 0xfffdf2, border: 0xe09f00, swatch: '#ffb703' },
+        { id: 'monsoon', name: 'Malabar Indigo',     desc: 'Deep monsoon indigo shirt & saffron border.',  cost: 100, shirtBoy: 0x1d3557, shirtGirl: 0x3a0ca3, mundu: 0xf8f9fa, border: 0xf77f00, swatch: '#1d3557' },
+        { id: 'spice',   name: 'Cardamom Emerald',   desc: 'Lush spice-garden green & crimson border.',    cost: 130, shirtBoy: 0x2d6a4f, shirtGirl: 0x06d6a0, mundu: 0xfaf3e0, border: 0xd62828, swatch: '#2d6a4f' }
+      ],
+      boats: [
+        { id: 'teak',    name: 'Chundan Classic',    desc: 'Polished Malabar teak hull with brass prow.',  cost: 0,   hull: 0x6f4518, trim: 0xd4a017, swatch: '#6f4518' },
+        { id: 'royal',   name: 'Golden Nettipattam', desc: 'Royal gold racing hull with crimson tassel.',  cost: 110, hull: 0xd48c00, trim: 0xd62828, swatch: '#ffb703' },
+        { id: 'emerald', name: 'Backwater Emerald',  desc: 'Punnamada champion green with ivory stripe.',  cost: 140, hull: 0x1b4332, trim: 0xfaf3e0, swatch: '#2d6a4f' }
+      ]
+    };
+
+    const MISSION_TEMPLATES = [
+      { type: 'slide',      base: 10, step: 5,   reward: 45, label: (n) => `Slide ${n} times` },
+      { type: 'jump',       base: 15, step: 5,   reward: 45, label: (n) => `Jump ${n} times` },
+      { type: 'coconuts',   base: 35, step: 15,  reward: 55, label: (n) => `Collect ${n} golden coconuts` },
+      { type: 'distance',   base: 500, step: 250,reward: 65, label: (n) => `Reach ${n} m in one run` },
+      { type: 'powerup',    base: 3,  step: 1,   reward: 50, label: (n) => `Pick up ${n} power-ups` },
+      { type: 'bonus',      base: 1,  step: 1,   reward: 75, label: (n) => `Enter ${n} bonus stage${n > 1 ? 's' : ''}` }
+    ];
+
+    function todayKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function createMissionFromIndex(idx, tier = 0) {
+      const tpl = MISSION_TEMPLATES[idx % MISSION_TEMPLATES.length];
+      const target = tpl.base + tier * tpl.step;
+      return {
+        id: `${tpl.type}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        type: tpl.type,
+        target,
+        progress: 0,
+        reward: tpl.reward + tier * 10,
+        text: tpl.label(target),
+        tplIdx: idx % MISSION_TEMPLATES.length,
+        tier
+      };
+    }
+
+    function buildDailyChallenge(dateStr) {
+      let hash = 0;
+      for (let i = 0; i < dateStr.length; i++) hash = (hash * 31 + dateStr.charCodeAt(i)) >>> 0;
+      const pickIdx = hash % 3;
+      if (pickIdx === 0) return { date: dateStr, type: 'coconuts', target: 60, progress: 0, reward: 120, claimed: false, text: 'Today: Collect 60 Golden Coconuts' };
+      if (pickIdx === 1) return { date: dateStr, type: 'distance', target: 750, progress: 0, reward: 120, claimed: false, text: 'Today: Run 750 m in a single run' };
+      return { date: dateStr, type: 'slide', target: 18, progress: 0, reward: 120, claimed: false, text: 'Today: Slide 18 times under obstacles' };
+    }
+
+    // =========================================================================
+    // PERSISTENCE
+    // =========================================================================
+    const STORAGE_KEY = 'kerala_run_save_v2';
+    const defaultSave = () => ({
+      bestScore: 0,
+      bestDistance: 0,
+      coconuts: 0,
+      character: 'boy',
+      unlockedCharacters: ['boy', 'girl'],
+      outfit: 'classic',
+      unlockedOutfits: ['classic'],
+      boat: 'teak',
+      unlockedBoats: ['teak'],
+      missions: [
+        createMissionFromIndex(0, 0),
+        createMissionFromIndex(1, 0),
+        createMissionFromIndex(2, 0)
+      ],
+      nextMissionIdx: 3,
+      dailyRewardLastDate: '',
+      dailyStreak: 0,
+      dailyChallenge: buildDailyChallenge(todayKey()),
+      muted: false,
+      highQuality: true,
+      tutorialSeen: false
+    });
+
+    let save = (() => {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultSave();
+        const parsed = { ...defaultSave(), ...JSON.parse(raw) };
+        if (!Array.isArray(parsed.missions) || parsed.missions.length !== 3) {
+          parsed.missions = defaultSave().missions;
+        }
+        if (!parsed.dailyChallenge || parsed.dailyChallenge.date !== todayKey()) {
+          parsed.dailyChallenge = buildDailyChallenge(todayKey());
+        }
+        return parsed;
+      } catch {
+        return defaultSave();
+      }
+    })();
+
+    function persistSave() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(save)); } catch {}
+    }
+
+    const LANES = [-2.4, 0, 2.4];
+    const CHUNK_LEN = 24;
+    const NUM_CHUNKS = 12;
+    const BASE_SPEED = 16.5;
+    const MAX_SPEED = 32.0;
+    const GRAVITY = -36.0;
+    const JUMP_VEL = 14.2;
+    const SLIDE_DURATION = 0.68;
+
+    // =========================================================================
+    // PROCEDURAL WEB AUDIO ENGINE
+    // =========================================================================
+    const AudioEngine = (() => {
+      let ctx = null;
+      let rainGain = null;
+      let beatAccum = 0;
+      let beatStep = 0;
+      let birdTimer = 2.5;
+      const MELAM_PATTERN = [3, 0, 1, 2, 3, 1, 2, 1];
+
+      function ensure() {
+        if (save.muted) return null;
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          ctx = new AC();
+          const bufSize = ctx.sampleRate * 2;
+          const noiseBuf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+          const data = noiseBuf.getChannelData(0);
+          let lastOut = 0;
+          for (let i = 0; i < bufSize; i++) {
+            const white = Math.random() * 2 - 1;
+            data[i] = (lastOut + 0.04 * white) / 1.04;
+            lastOut = data[i];
+          }
+          const src = ctx.createBufferSource();
+          src.buffer = noiseBuf;
+          src.loop = true;
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.value = 1100;
+          filter.Q.value = 0.7;
+          rainGain = ctx.createGain();
+          rainGain.gain.value = 0;
+          src.connect(filter);
+          filter.connect(rainGain);
+          rainGain.connect(ctx.destination);
+          src.start();
+        }
+        if (ctx.state === 'suspended') ctx.resume();
+        return ctx;
+      }
+
+      function setRainLevel(level) {
+        if (!ctx || !rainGain) return;
+        rainGain.gain.setTargetAtTime(save.muted ? 0 : level * 0.16, ctx.currentTime, 0.25);
+      }
+
+      function playChendaHit(kind) {
+        const c = ensure();
+        if (!c) return;
+        const now = c.currentTime;
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = 'triangle';
+        if (kind === 2) {
+          osc.frequency.setValueAtTime(145, now);
+          osc.frequency.exponentialRampToValueAtTime(58, now + 0.14);
+          gain.gain.setValueAtTime(0.13, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        } else {
+          osc.frequency.setValueAtTime(320, now);
+          osc.frequency.exponentialRampToValueAtTime(155, now + 0.075);
+          gain.gain.setValueAtTime(kind === 3 ? 0.12 : 0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+        }
+        osc.connect(gain);
+        gain.connect(c.destination);
+        osc.start(now);
+        osc.stop(now + 0.17);
+
+        if (kind === 3) {
+          const cym = c.createOscillator();
+          const cymG = c.createGain();
+          cym.type = 'square';
+          cym.frequency.setValueAtTime(1480, now);
+          cymG.gain.setValueAtTime(0.022, now);
+          cymG.gain.exponentialRampToValueAtTime(0.0008, now + 0.11);
+          cym.connect(cymG);
+          cymG.connect(c.destination);
+          cym.start(now);
+          cym.stop(now + 0.12);
+        }
+      }
+
+      function playBirdChirp() {
+        const c = ensure();
+        if (!c) return;
+        const now = c.currentTime;
+        const osc = c.createOscillator();
+        const g = c.createGain();
+        osc.type = 'sine';
+        const base = 1350 + Math.random() * 500;
+        osc.frequency.setValueAtTime(base, now);
+        osc.frequency.exponentialRampToValueAtTime(base * 1.38, now + 0.09);
+        osc.frequency.exponentialRampToValueAtTime(base * 1.12, now + 0.18);
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.linearRampToValueAtTime(0.035, now + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.0008, now + 0.2);
+        osc.connect(g);
+        g.connect(c.destination);
+        osc.start(now);
+        osc.stop(now + 0.21);
+      }
+
+      function sfxCoin() {
+        const c = ensure();
+        if (!c) return;
+        const now = c.currentTime;
+        for (const [idx, freq] of [[0, 784], [1, 1174.66]]) {
+          const o = c.createOscillator();
+          const g = c.createGain();
+          o.type = 'sine';
+          o.frequency.setValueAtTime(freq, now + idx * 0.042);
+          g.gain.setValueAtTime(0.075, now + idx * 0.042);
+          g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.042 + 0.13);
+          o.connect(g);
+          g.connect(c.destination);
+          o.start(now + idx * 0.042);
+          o.stop(now + idx * 0.042 + 0.14);
+        }
+      }
+
+      function sfxJump() {
+        const c = ensure();
+        if (!c) return;
+        const now = c.currentTime;
+        const o = c.createOscillator();
+        const g = c.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(220, now);
+        o.frequency.exponentialRampToValueAtTime(520, now + 0.14);
+        g.gain.setValueAtTime(0.08, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+        o.connect(g);
+        g.connect(c.destination);
+        o.start(now);
+        o.stop(now + 0.16);
+      }
+
+      function sfxSlide() {
+        const c = ensure();
+        if (!c) return;
+        const now = c.currentTime;
+        const o = c.createOscillator();
+        const g = c.createGain();
+        o.type = 'triangle';
+        o.frequency.setValueAtTime(340, now);
+        o.frequency.exponentialRampToValueAtTime(120, now + 0.16);
+        g.gain.setValueAtTime(0.07, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+        o.connect(g);
+        g.connect(c.destination);
+        o.start(now);
+        o.stop(now + 0.18);
+      }
+
+      function sfxPowerup() {
+        const c = ensure();
+        if (!c) return;
+        const now = c.currentTime;
+        [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+          const o = c.createOscillator();
+          const g = c.createGain();
+          o.type = 'triangle';
+          o.frequency.setValueAtTime(freq, now + i * 0.055);
+          g.gain.setValueAtTime(0.095, now + i * 0.055);
+          g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.055 + 0.22);
+          o.connect(g);
+          g.connect(c.destination);
+          o.start(now + i * 0.055);
+          o.stop(now + i * 0.055 + 0.23);
+        });
+      }
+
+      function sfxStumble() {
+        const c = ensure();
+        if (!c) return;
+        const now = c.currentTime;
+        const o = c.createOscillator();
+        const g = c.createGain();
+        o.type = 'sawtooth';
+        o.frequency.setValueAtTime(175, now);
+        o.frequency.exponentialRampToValueAtTime(65, now + 0.22);
+        g.gain.setValueAtTime(0.14, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+        o.connect(g);
+        g.connect(c.destination);
+        o.start(now);
+        o.stop(now + 0.25);
+      }
+
+      function sfxCrash() {
+        const c = ensure();
+        if (!c) return;
+        const now = c.currentTime;
+        [130, 92].forEach((f) => {
+          const o = c.createOscillator();
+          const g = c.createGain();
+          o.type = 'sawtooth';
+          o.frequency.setValueAtTime(f, now);
+          o.frequency.exponentialRampToValueAtTime(34, now + 0.42);
+          g.gain.setValueAtTime(0.18, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+          o.connect(g);
+          g.connect(c.destination);
+          o.start(now);
+          o.stop(now + 0.46);
+        });
+      }
+
+      function update(dt, isPlaying, fastDrum, isDaytime, rainStrength) {
+        setRainLevel(isPlaying ? rainStrength : 0);
+        if (!isPlaying || save.muted) return;
+        const stepInterval = fastDrum ? 0.115 : 0.21;
+        beatAccum += dt;
+        if (beatAccum >= stepInterval) {
+          beatAccum -= stepInterval;
+          const hit = MELAM_PATTERN[beatStep % MELAM_PATTERN.length];
+          if (hit > 0) playChendaHit(hit);
+          beatStep++;
+        }
+        if (isDaytime && rainStrength < 0.3) {
+          birdTimer -= dt;
+          if (birdTimer <= 0) {
+            birdTimer = 2.8 + Math.random() * 4.2;
+            playBirdChirp();
+          }
+        }
+      }
+
+      return { ensure, update, setRainLevel, sfxCoin, sfxJump, sfxSlide, sfxPowerup, sfxStumble, sfxCrash };
+    })();
+
+    // =========================================================================
+    // THREE.JS SCENE & SHARED PALETTE
+    // =========================================================================
+    const canvas = document.getElementById('game-canvas');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    function applyQuality() {
+      const cap = save.highQuality ? 2 : 1.25;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, cap));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    }
+    applyQuality();
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x88d4f2);
+    scene.fog = new THREE.Fog(0x9be0f7, 68, 210);
+
+    const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.2, 260);
+    camera.position.set(0, 5.2, 8.6);
+
+    const hemiLight = new THREE.HemisphereLight(0xfff8e7, 0x5c8048, 1.05);
+    scene.add(hemiLight);
+
+    const dirLight = new THREE.DirectionalLight(0xfff1d0, 1.35);
+    dirLight.position.set(22, 38, 18);
+    dirLight.castShadow = true;
+    dirLight.shadow.mapSize.set(1024, 1024);
+    dirLight.shadow.camera.near = 5;
+    dirLight.shadow.camera.far = 110;
+    dirLight.shadow.camera.left = -24;
+    dirLight.shadow.camera.right = 24;
+    dirLight.shadow.camera.top = 25;
+    dirLight.shadow.camera.bottom = -48;
+    dirLight.shadow.bias = -0.0005;
+    scene.add(dirLight);
+
+    const MAT = {
+      tar: new THREE.MeshLambertMaterial({ color: 0x3b3e42 }),
+      tarDash: new THREE.MeshBasicMaterial({ color: 0xe9e3d5 }),
+      redSoil: new THREE.MeshLambertMaterial({ color: 0xb55338 }),
+      laterite: new THREE.MeshLambertMaterial({ color: 0x9e3f2c }),
+      paddy: new THREE.MeshLambertMaterial({ color: 0x70c132 }),
+      paddyBright: new THREE.MeshLambertMaterial({ color: 0x8ac926 }),
+      bund: new THREE.MeshLambertMaterial({ color: 0x7f5539 }),
+      canalWater: new THREE.MeshPhongMaterial({ color: 0x2ec4b6, shininess: 85 }),
+      backwater: new THREE.MeshPhongMaterial({ color: 0x1b9aaa, shininess: 95 }),
+      skin: new THREE.MeshLambertMaterial({ color: 0xc68652 }),
+      hair: new THREE.MeshLambertMaterial({ color: 0x221a18 }),
+      jasmine: new THREE.MeshLambertMaterial({ color: 0xfffdf5 }),
+      shirtDynamic: new THREE.MeshLambertMaterial({ color: 0x219ebc }),
+      munduDynamic: new THREE.MeshLambertMaterial({ color: 0xfaf3e0 }),
+      borderDynamic: new THREE.MeshLambertMaterial({ color: 0xd4a017 }),
+      boatHullDynamic: new THREE.MeshLambertMaterial({ color: 0x6f4518 }),
+      boatTrimDynamic: new THREE.MeshLambertMaterial({ color: 0xd4a017 }),
+      mundu: new THREE.MeshLambertMaterial({ color: 0xfaf3e0 }),
+      sandal: new THREE.MeshLambertMaterial({ color: 0x4a2c18 }),
+      wood: new THREE.MeshLambertMaterial({ color: 0x7f4f24 }),
+      woodDark: new THREE.MeshLambertMaterial({ color: 0x582f0e }),
+      palmTrunk: new THREE.MeshLambertMaterial({ color: 0x8d6e53 }),
+      palmLeaf: new THREE.MeshLambertMaterial({ color: 0x388e3c }),
+      bamboo: new THREE.MeshLambertMaterial({ color: 0x80b918 }),
+      leaf: new THREE.MeshLambertMaterial({ color: 0x2d6a4f }),
+      leafLight: new THREE.MeshLambertMaterial({ color: 0x52b788 }),
+      puddle: new THREE.MeshPhongMaterial({ color: 0x3a86a8, shininess: 95, transparent: true, opacity: 0.85 }),
+      coconutBrown: new THREE.MeshLambertMaterial({ color: 0x6c4627 }),
+      coconutGreen: new THREE.MeshLambertMaterial({ color: 0x6a994e }),
+      bananaYellow: new THREE.MeshLambertMaterial({ color: 0xffd60a }),
+      tileRoof: new THREE.MeshLambertMaterial({ color: 0xc85a32 }),
+      houseWall: new THREE.MeshLambertMaterial({ color: 0xfff3d6 }),
+      lampGlow: new THREE.MeshBasicMaterial({ color: 0xffd166 }),
+      windowLit: new THREE.MeshBasicMaterial({ color: 0xffe599 }),
+      goldCoco: new THREE.MeshPhongMaterial({ color: 0xffb703, emissive: 0x553300, shininess: 90 }),
+      autoYellow: new THREE.MeshLambertMaterial({ color: 0xffbe0b }),
+      autoBlack: new THREE.MeshLambertMaterial({ color: 0x252422 }),
+      glass: new THREE.MeshPhongMaterial({ color: 0x90e0ef, shininess: 85 }),
+      busRed: new THREE.MeshLambertMaterial({ color: 0xd62828 }),
+      busCream: new THREE.MeshLambertMaterial({ color: 0xf7ede2 }),
+      cowBody: new THREE.MeshLambertMaterial({ color: 0xede0d4 }),
+      cowSpot: new THREE.MeshLambertMaterial({ color: 0x7f5539 }),
+      bannerPink: new THREE.MeshLambertMaterial({ color: 0xff006e }),
+      bannerGold: new THREE.MeshLambertMaterial({ color: 0xffbe0b }),
+      bannerTeal: new THREE.MeshLambertMaterial({ color: 0x06d6a0 }),
+      thatch: new THREE.MeshLambertMaterial({ color: 0xc9a259 }),
+      wheel: new THREE.MeshLambertMaterial({ color: 0x2b2d42 }),
+      white: new THREE.MeshLambertMaterial({ color: 0xffffff }),
+      egretBeak: new THREE.MeshLambertMaterial({ color: 0xff9f1c }),
+      hillNear: new THREE.MeshLambertMaterial({ color: 0x3a7d5c }),
+      hillFar: new THREE.MeshLambertMaterial({ color: 0x528984 }),
+      elephantGrey: new THREE.MeshLambertMaterial({ color: 0x59595e }),
+      copperRoof: new THREE.MeshLambertMaterial({ color: 0x8d5524 }),
+      shieldBubble: new THREE.MeshBasicMaterial({ color: 0x52b788, transparent: true, opacity: 0.34, wireframe: true }),
+      firefly: new THREE.MeshBasicMaterial({ color: 0xeeef20 }),
+      rainDrop: new THREE.MeshBasicMaterial({ color: 0xcaf0f8, transparent: true, opacity: 0.65 }),
+      flOrange: new THREE.MeshLambertMaterial({ color: 0xfb8500 }),
+      flWhite: new THREE.MeshLambertMaterial({ color: 0xffffff }),
+      flYellow: new THREE.MeshLambertMaterial({ color: 0xffd60a }),
+      flRed: new THREE.MeshLambertMaterial({ color: 0xe63946 })
+    };
+
+    const GEO = {
+      box: new THREE.BoxGeometry(1, 1, 1),
+      cyl: new THREE.CylinderGeometry(0.5, 0.5, 1, 10),
+      cone: new THREE.ConeGeometry(0.5, 1, 8),
+      pyramid: new THREE.ConeGeometry(0.72, 1, 4),
+      sphere: new THREE.DodecahedronGeometry(0.5, 1),
+      torus: new THREE.TorusGeometry(0.45, 0.12, 8, 16),
+      bigRing: new THREE.TorusGeometry(1.45, 0.11, 8, 20)
+    };
+
+    function part(geo, mat, sx, sy, sz, px = 0, py = 0, pz = 0, castShadow = true) {
+      const m = new THREE.Mesh(geo, mat);
+      m.scale.set(sx, sy, sz);
+      m.position.set(px, py, pz);
+      m.castShadow = castShadow;
+      m.receiveShadow = true;
+      return m;
+    }
+
+    // =========================================================================
+    // KERALA VILLAGE SCENERY BUILDERS
+    // =========================================================================
+    function createCoconutTree(leanDir = 1) {
+      const g = new THREE.Group();
+      let cx = 0, cy = 0;
+      for (let s = 0; s < 5; s++) {
+        const seg = part(GEO.cyl, MAT.palmTrunk, 0.42 - s * 0.04, 1.15, 0.42 - s * 0.04, cx, cy + 0.55, 0);
+        seg.rotation.z = -leanDir * (0.06 + s * 0.045);
+        g.add(seg);
+        cx += leanDir * (0.08 + s * 0.06);
+        cy += 1.05;
+      }
+      const crown = new THREE.Group();
+      crown.position.set(cx, cy + 0.15, 0);
+      for (let c = 0; c < 3; c++) {
+        const ang = (c / 3) * Math.PI * 2;
+        crown.add(part(GEO.sphere, MAT.coconutGreen, 0.34, 0.34, 0.34, Math.cos(ang) * 0.22, -0.15, Math.sin(ang) * 0.22, false));
+      }
+      for (let f = 0; f < 7; f++) {
+        const fPivot = new THREE.Group();
+        fPivot.rotation.y = (f / 7) * Math.PI * 2;
+        const leaf1 = part(GEO.box, MAT.palmLeaf, 0.38, 0.07, 1.65, 0, 0.12, 0.85);
+        leaf1.rotation.x = 0.28;
+        const leaf2 = part(GEO.box, MAT.palmLeaf, 0.28, 0.06, 1.25, 0, -0.28, 2.05);
+        leaf2.rotation.x = 0.68;
+        fPivot.add(leaf1, leaf2);
+        crown.add(fPivot);
+      }
+      g.add(crown);
+      return g;
+    }
+
+    function createTeaShop() {
+      const g = new THREE.Group();
+      const floor = part(GEO.box, MAT.laterite, 3.6, 0.24, 3.0, 0, 0.12, 0);
+      const backWall = part(GEO.box, MAT.wood, 3.3, 2.1, 0.2, 0, 1.25, -1.2);
+      const counter = part(GEO.box, MAT.woodDark, 3.2, 0.95, 0.75, 0, 0.7, 0.55);
+      for (const [px, pz] of [[-1.5, 0.95], [1.5, 0.95], [-1.5, -1.1], [1.5, -1.1]]) {
+        g.add(part(GEO.box, MAT.woodDark, 0.18, 2.3, 0.18, px, 1.35, pz));
+      }
+      const roof = part(GEO.pyramid, MAT.tileRoof, 4.3, 1.15, 3.9, 0, 2.95, -0.05);
+      roof.rotation.y = Math.PI / 4;
+      const samovar = part(GEO.cyl, MAT.bannerGold, 0.4, 0.65, 0.4, -0.85, 1.5, 0.55);
+      const jar1 = part(GEO.cyl, MAT.glass, 0.3, 0.42, 0.3, 0.15, 1.38, 0.55, false);
+      const jar2 = part(GEO.cyl, MAT.bannerPink, 0.28, 0.38, 0.28, 0.62, 1.36, 0.55, false);
+      for (const [bx, colMat] of [[-1.15, MAT.bananaYellow], [1.05, MAT.bananaYellow], [0.65, MAT.coconutGreen]]) {
+        g.add(
+          part(GEO.cyl, MAT.woodDark, 0.04, 0.45, 0.04, bx, 2.18, 0.95, false),
+          part(GEO.cyl, colMat, 0.36, 0.58, 0.36, bx, 1.78, 0.95)
+        );
+      }
+      const benchTop = part(GEO.box, MAT.wood, 2.2, 0.12, 0.48, 0, 0.52, 1.55);
+      const benchL = part(GEO.box, MAT.woodDark, 0.14, 0.5, 0.42, -0.85, 0.26, 1.55);
+      const benchR = part(GEO.box, MAT.woodDark, 0.14, 0.5, 0.42, 0.85, 0.26, 1.55);
+      const lantern = part(GEO.sphere, MAT.lampGlow, 0.32, 0.36, 0.32, 0, 2.1, 0.92, false);
+      g.add(floor, backWall, counter, roof, samovar, jar1, jar2, benchTop, benchL, benchR, lantern);
+      return g;
+    }
+
+    function createKeralaHouse() {
+      const g = new THREE.Group();
+      const plinth = part(GEO.box, MAT.laterite, 4.8, 0.35, 4.0, 0, 0.18, 0);
+      const walls = part(GEO.box, MAT.houseWall, 4.2, 2.35, 3.3, 0, 1.5, -0.15);
+      const door = part(GEO.box, MAT.woodDark, 0.75, 1.55, 0.12, 0, 1.12, 1.52);
+      for (const px of [-1.75, -0.65, 0.65, 1.75]) {
+        g.add(part(GEO.cyl, MAT.woodDark, 0.18, 2.15, 0.18, px, 1.4, 1.75));
+      }
+      const roof = part(GEO.pyramid, MAT.tileRoof, 5.6, 1.65, 5.0, 0, 3.45, 0.05);
+      roof.rotation.y = Math.PI / 4;
+      const ridge = part(GEO.box, MAT.tileRoof, 2.2, 0.22, 0.35, 0, 4.05, 0.05);
+      const winL = part(GEO.box, MAT.windowLit, 0.62, 0.62, 0.12, -1.25, 1.55, 1.52, false);
+      const winR = part(GEO.box, MAT.windowLit, 0.62, 0.62, 0.12, 1.25, 1.55, 1.52, false);
+      g.add(plinth, walls, door, roof, ridge, winL, winR);
+      return g;
+    }
+
+    function createLateriteWall(len = 7) {
+      const g = new THREE.Group();
+      g.add(
+        part(GEO.box, MAT.laterite, 0.45, 0.92, len, 0, 0.46, 0),
+        part(GEO.box, MAT.redSoil, 0.55, 0.14, len + 0.1, 0, 0.96, 0)
+      );
+      return g;
+    }
+
+    function createEgret() {
+      const g = new THREE.Group();
+      const neck = part(GEO.cyl, MAT.white, 0.09, 0.38, 0.09, 0, 0.74, 0.16, false);
+      neck.rotation.x = 0.25;
+      const beak = part(GEO.cone, MAT.egretBeak, 0.08, 0.26, 0.08, 0, 0.92, 0.4, false);
+      beak.rotation.x = Math.PI / 2;
+      g.add(
+        part(GEO.cyl, MAT.autoBlack, 0.06, 0.45, 0.06, 0, 0.22, 0, false),
+        part(GEO.sphere, MAT.white, 0.34, 0.26, 0.5, 0, 0.5, 0, false),
+        neck,
+        part(GEO.sphere, MAT.white, 0.18, 0.18, 0.2, 0, 0.94, 0.24, false),
+        beak
+      );
+      return g;
+    }
+
+    // Respectful Cultural Background Scenery (Temple, Elephant & Performers strictly off-road)
+    function createCulturalTemplePlaza() {
+      const g = new THREE.Group();
+      const courtyard = part(GEO.box, MAT.redSoil, 11, 0.2, 13, 0, 0.1, 0, false);
+      const base = part(GEO.box, MAT.houseWall, 4.4, 2.4, 4.4, 0, 1.3, -1.5);
+      const roof1 = part(GEO.pyramid, MAT.copperRoof, 5.8, 1.35, 5.8, 0, 3.1, -1.5);
+      roof1.rotation.y = Math.PI / 4;
+      const upper = part(GEO.box, MAT.houseWall, 2.6, 1.3, 2.6, 0, 4.0, -1.5);
+      const roof2 = part(GEO.cone, MAT.copperRoof, 3.6, 1.6, 3.6, 0, 5.2, -1.5);
+      const finial = part(GEO.cone, MAT.goldCoco, 0.45, 0.75, 0.45, 0, 6.25, -1.5, false);
+      const pillar = part(GEO.cyl, MAT.autoBlack, 0.26, 2.8, 0.26, 0, 1.5, 2.2);
+      const lampFlame = part(GEO.sphere, MAT.lampGlow, 0.55, 0.35, 0.55, 0, 2.6, 2.2, false);
+
+      const ele = new THREE.Group();
+      ele.position.set(3.4, 0.15, 2.0);
+      ele.add(
+        part(GEO.box, MAT.elephantGrey, 1.45, 1.55, 2.3, 0, 1.55, 0),
+        part(GEO.box, MAT.elephantGrey, 1.15, 1.15, 1.05, 0, 2.05, 1.35),
+        part(GEO.cyl, MAT.elephantGrey, 0.34, 1.35, 0.34, 0, 1.15, 1.85),
+        part(GEO.box, MAT.goldCoco, 0.78, 0.95, 0.12, 0, 2.0, 1.9, false),
+        part(GEO.cyl, MAT.bamboo, 0.08, 1.6, 0.08, 0, 3.0, 0.2, false),
+        part(GEO.cone, MAT.bannerPink, 1.5, 0.55, 1.5, 0, 3.85, 0.2, false)
+      );
+      for (const [lx, lz] of [[-0.48, -0.75], [0.48, -0.75], [-0.48, 0.75], [0.48, 0.75]]) {
+        ele.add(part(GEO.cyl, MAT.elephantGrey, 0.38, 1.1, 0.38, lx, 0.55, lz));
+      }
+
+      const stage = part(GEO.box, MAT.wood, 3.0, 0.45, 2.4, -3.4, 0.32, 2.2);
+      const dancerCrown = part(GEO.cyl, MAT.goldCoco, 0.65, 0.55, 0.2, -3.8, 2.25, 2.2, false);
+      dancerCrown.rotation.x = Math.PI / 2;
+      const drumProp = part(GEO.cyl, MAT.woodDark, 0.32, 0.52, 0.32, -2.9, 1.2, 2.52, false);
+      drumProp.rotation.z = Math.PI / 2;
+
+      g.add(
+        courtyard, base, roof1, upper, roof2, finial, pillar, lampFlame, ele, stage,
+        part(GEO.cone, MAT.white, 0.9, 0.95, 0.9, -3.8, 1.02, 2.2, false),
+        part(GEO.box, MAT.busRed, 0.52, 0.58, 0.38, -3.8, 1.65, 2.2, false),
+        dancerCrown,
+        part(GEO.box, MAT.mundu, 0.44, 1.15, 0.36, -2.9, 1.12, 2.2, false),
+        drumProp
+      );
+      return g;
+    }
+
+    const horizonGroup = new THREE.Group();
+    for (let i = 0; i < 13; i++) {
+      const hx = -120 + i * 20;
+      horizonGroup.add(
+        part(GEO.cone, MAT.hillFar, 34 + (i % 3) * 10, 26 + (i % 4) * 7, 28, hx, 11, -210, false),
+        part(GEO.cone, MAT.hillNear, 26 + (i % 2) * 9, 17 + (i % 3) * 5, 24, hx + 9, 7, -188, false)
+      );
+    }
+    scene.add(horizonGroup);
+
+    // Backwater overlay plane for Vallam Kali snake-boat bonus stage!
+    const backwaterPlane = part(GEO.box, MAT.backwater, 12.5, 0.16, 290, 0, 0.04, -125, false);
+    backwaterPlane.visible = false;
+    scene.add(backwaterPlane);
+
+    // Close-up Chaya Shop stage prop for Chaya Break mini-game!
+    const chayaStageShop = createTeaShop();
+    chayaStageShop.position.set(0, 0, -2.5);
+    chayaStageShop.visible = false;
+    scene.add(chayaStageShop);
+
+    const flyingEgrets = [];
+    for (let i = 0; i < 5; i++) {
+      const bird = new THREE.Group();
+      const wingL = part(GEO.box, MAT.white, 0.72, 0.05, 0.26, -0.38, 0.04, 0, false);
+      const wingR = part(GEO.box, MAT.white, 0.72, 0.05, 0.26, 0.38, 0.04, 0, false);
+      bird.add(part(GEO.box, MAT.white, 0.22, 0.16, 0.65, 0, 0, 0, false), wingL, wingR);
+      bird.position.set(-14 + i * 5.5, 9 + (i % 3) * 1.8, -35 - i * 18);
+      scene.add(bird);
+      flyingEgrets.push({ bird, wingL, wingR, phase: i * 1.1 });
+    }
+
+    const fireflies = [];
+    for (let i = 0; i < 34; i++) {
+      const m = part(GEO.box, MAT.firefly, 0.11, 0.11, 0.11, (Math.random() - 0.5) * 20, 0.8 + Math.random() * 3.5, -Math.random() * 65, false);
+      m.visible = false;
+      scene.add(m);
+      fireflies.push({ mesh: m, seed: Math.random() * 10 });
+    }
+
+    const rainDrops = [];
+    for (let i = 0; i < 85; i++) {
+      const m = part(GEO.box, MAT.rainDrop, 0.035, 0.75, 0.035, (Math.random() - 0.5) * 22, Math.random() * 14, -Math.random() * 48 + 6, false);
+      m.rotation.z = 0.16;
+      m.visible = false;
+      scene.add(m);
+      rainDrops.push(m);
+    }
+
+    const roadChunks = [];
+    function createRoadChunk(index) {
+      const g = new THREE.Group();
+      const isCanalBridge = index % 4 === 2;
+
+      if (isCanalBridge) {
+        g.add(
+          part(GEO.box, MAT.paddy, 70, 0.3, 8.5, 0, -0.22, 7.75, false),
+          part(GEO.box, MAT.paddyBright, 70, 0.3, 8.5, 0, -0.22, -7.75, false),
+          part(GEO.box, MAT.canalWater, 70, 0.18, 7.4, 0, -0.35, 0, false),
+          part(GEO.box, MAT.redSoil, 10.6, 0.28, CHUNK_LEN, 0, -0.09, 0, false),
+          part(GEO.box, MAT.laterite, 0.48, 0.88, 8.4, -4.9, 0.48, 0),
+          part(GEO.box, MAT.laterite, 0.48, 0.88, 8.4, 4.9, 0.48, 0),
+          part(GEO.box, MAT.houseWall, 0.62, 1.1, 0.62, -4.9, 0.55, 4.2),
+          part(GEO.box, MAT.houseWall, 0.62, 1.1, 0.62, -4.9, 0.55, -4.2),
+          part(GEO.box, MAT.houseWall, 0.62, 1.1, 0.62, 4.9, 0.55, 4.2),
+          part(GEO.box, MAT.houseWall, 0.62, 1.1, 0.62, 4.9, 0.55, -4.2)
+        );
+        const eg = createEgret();
+        eg.position.set(11.5, -0.1, 4.1);
+        g.add(eg);
+      } else {
+        g.add(
+          part(GEO.box, index % 2 === 0 ? MAT.paddy : MAT.paddyBright, 70, 0.3, CHUNK_LEN, 0, -0.22, 0, false),
+          part(GEO.box, MAT.bund, 0.45, 0.18, CHUNK_LEN, -13.5, -0.02, 0, false),
+          part(GEO.box, MAT.canalWater, 2.2, 0.08, CHUNK_LEN, 13.8, -0.05, 0, false),
+          part(GEO.box, MAT.redSoil, 11.4, 0.18, CHUNK_LEN, 0, -0.08, 0, false)
+        );
+
+        const variant = index % 4;
+        if (variant === 0) {
+          const shop = createTeaShop();
+          shop.position.set(-8.2, 0, -2);
+          shop.rotation.y = Math.PI / 2;
+          const wallR = createLateriteWall(10);
+          wallR.position.set(6.2, 0, 2);
+          const houseR = createKeralaHouse();
+          houseR.position.set(10.2, 0, -3);
+          houseR.rotation.y = -Math.PI / 2;
+          g.add(shop, wallR, houseR);
+        } else if (variant === 1) {
+          const houseL = createKeralaHouse();
+          houseL.position.set(-10.0, 0, 1);
+          houseL.rotation.y = Math.PI / 2;
+          const wallL = createLateriteWall(9);
+          wallL.position.set(-6.1, 0, 1);
+          const eg1 = createEgret(); eg1.position.set(9.4, 0, -4); eg1.rotation.y = -0.6;
+          const eg2 = createEgret(); eg2.position.set(11.2, 0, 3.5); eg2.rotation.y = 0.8;
+          g.add(houseL, wallL, eg1, eg2);
+        } else if (variant === 3) {
+          if (index === 7) {
+            const plaza = createCulturalTemplePlaza();
+            plaza.position.set(-19.5, 0, 0);
+            plaza.rotation.y = Math.PI / 2;
+            g.add(plaza);
+          } else {
+            const shopR = createTeaShop();
+            shopR.position.set(8.2, 0, 2);
+            shopR.rotation.y = -Math.PI / 2;
+            g.add(shopR);
+          }
+          const eg = createEgret(); eg.position.set(9.8, 0, -5);
+          g.add(eg);
+        }
+
+        const treeL = createCoconutTree(1);
+        treeL.position.set(-6.8 - (index % 3) * 1.4, 0, -7 + (index % 2) * 5);
+        const treeR = createCoconutTree(-1);
+        treeR.position.set(6.8 + ((index + 1) % 3) * 1.3, 0, 5 - (index % 2) * 6);
+        g.add(treeL, treeR);
+      }
+
+      g.add(part(GEO.box, MAT.tar, 7.6, 0.12, CHUNK_LEN, 0, -0.02, 0, false));
+      for (const lx of [-1.2, 1.2]) {
+        for (let dz = -9; dz <= 9; dz += 6) {
+          g.add(part(GEO.box, MAT.tarDash, 0.11, 0.02, 2.3, lx, 0.045, dz, false));
+        }
+      }
+      g.position.z = -index * CHUNK_LEN;
+      scene.add(g);
+      return g;
+    }
+
+    for (let i = 0; i < NUM_CHUNKS; i++) {
+      roadChunks.push(createRoadChunk(i));
+    }
+
+    // =========================================================================
+    // PLAYER MODEL + SNAKE BOAT (VALLAM KALI) + FESTIVAL KITE PROPS
+    // =========================================================================
+    function buildRunner() {
+      const root = new THREE.Group();
+      const bodyPivot = new THREE.Group();
+      root.add(bodyPivot);
+
+      const shirtMesh = part(GEO.box, MAT.shirtDynamic, 0.66, 0.74, 0.38, 0, 1.35, 0);
+      const collar = part(GEO.box, MAT.munduDynamic, 0.34, 0.12, 0.4, 0, 1.71, 0.01);
+      bodyPivot.add(shirtMesh, collar);
+
+      const munduGroup = new THREE.Group();
+      munduGroup.position.set(0, 0.88, 0);
+      munduGroup.add(
+        part(GEO.box, MAT.munduDynamic, 0.7, 0.44, 0.44, 0, 0, 0),
+        part(GEO.box, MAT.munduDynamic, 0.73, 0.12, 0.47, 0, 0.16, 0.01),
+        part(GEO.box, MAT.borderDynamic, 0.72, 0.08, 0.45, 0, -0.19, 0),
+        part(GEO.box, MAT.borderDynamic, 0.08, 0.44, 0.46, 0.22, 0, 0)
+      );
+      bodyPivot.add(munduGroup);
+
+      const headGroup = new THREE.Group();
+      headGroup.position.set(0, 2.02, 0);
+      headGroup.add(
+        part(GEO.sphere, MAT.skin, 0.56, 0.58, 0.56, 0, 0, 0),
+        part(GEO.sphere, MAT.hair, 0.6, 0.42, 0.6, 0, 0.15, -0.03),
+        part(GEO.box, MAT.autoBlack, 0.07, 0.07, 0.05, -0.11, 0.02, 0.26, false),
+        part(GEO.box, MAT.autoBlack, 0.07, 0.07, 0.05, 0.11, 0.02, 0.26, false)
+      );
+      const boyHair = part(GEO.box, MAT.hair, 0.46, 0.16, 0.36, 0, 0.28, 0.08);
+      const girlHairGroup = new THREE.Group();
+      girlHairGroup.add(
+        part(GEO.sphere, MAT.hair, 0.34, 0.34, 0.34, 0, -0.02, -0.3),
+        part(GEO.box, MAT.hair, 0.14, 0.45, 0.14, 0, -0.28, -0.32),
+        part(GEO.torus, MAT.jasmine, 0.42, 0.42, 0.42, 0, 0.02, -0.27, false)
+      );
+      // Captain thorthu headband & Dancer golden bindi
+      const headband = part(GEO.cyl, MAT.mundu, 0.61, 0.11, 0.61, 0, 0.12, 0, false);
+      const bindi = part(GEO.sphere, MAT.goldCoco, 0.08, 0.08, 0.06, 0, 0.08, 0.27, false);
+      headGroup.add(boyHair, girlHairGroup, headband, bindi);
+      bodyPivot.add(headGroup);
+
+      function makeArm(side) {
+        const pivot = new THREE.Group();
+        pivot.position.set(side * 0.45, 1.65, 0);
+        const sleeve = part(GEO.box, MAT.shirtDynamic, 0.22, 0.26, 0.24, 0, -0.11, 0);
+        const forearm = part(GEO.cyl, MAT.skin, 0.17, 0.46, 0.17, 0, -0.38, 0);
+        pivot.add(sleeve, forearm);
+        return { pivot, sleeve };
+      }
+      const armL = makeArm(-1);
+      const armR = makeArm(1);
+      bodyPivot.add(armL.pivot, armR.pivot);
+
+      function makeLeg(side) {
+        const pivot = new THREE.Group();
+        pivot.position.set(side * 0.19, 0.72, 0);
+        pivot.add(
+          part(GEO.cyl, MAT.skin, 0.19, 0.56, 0.19, 0, -0.32, 0),
+          part(GEO.box, MAT.sandal, 0.22, 0.11, 0.36, 0, -0.64, 0.05)
+        );
+        return pivot;
+      }
+      const legL = makeLeg(-1);
+      const legR = makeLeg(1);
+      bodyPivot.add(legL, legR);
+
+      // Shield bubble
+      const shieldAura = part(GEO.sphere, MAT.shieldBubble, 2.1, 2.6, 2.1, 0, 1.25, 0, false);
+      shieldAura.visible = false;
+      root.add(shieldAura);
+
+      // Umbrella prop
+      const umbrellaProp = new THREE.Group();
+      umbrellaProp.add(
+        part(GEO.cyl, MAT.woodDark, 0.07, 1.45, 0.07, 0.35, 2.35, 0, false),
+        part(GEO.cone, MAT.bannerPink, 2.1, 0.65, 2.1, 0.35, 3.1, 0),
+        part(GEO.sphere, MAT.bannerGold, 0.2, 0.2, 0.2, 0.35, 3.45, 0, false)
+      );
+      umbrellaProp.visible = false;
+      root.add(umbrellaProp);
+
+      // Festival Kite Prop (for Kite Festival bonus stage!)
+      const kiteProp = new THREE.Group();
+      const diamond = part(GEO.box, MAT.bannerPink, 1.65, 0.08, 1.65, 0, 3.45, 0.3);
+      diamond.rotation.y = Math.PI / 4;
+      diamond.rotation.x = 0.25;
+      const diamondIn = part(GEO.box, MAT.bannerGold, 1.05, 0.1, 1.05, 0, 3.46, 0.3, false);
+      diamondIn.rotation.y = Math.PI / 4;
+      diamondIn.rotation.x = 0.25;
+      const barL = part(GEO.cyl, MAT.bamboo, 0.06, 1.6, 0.06, -0.45, 2.55, 0.1, false);
+      const barR = part(GEO.cyl, MAT.bamboo, 0.06, 1.6, 0.06, 0.45, 2.55, 0.1, false);
+      const tail = part(GEO.box, MAT.bannerTeal, 0.22, 0.06, 1.4, 0, 3.2, -1.1, false);
+      kiteProp.add(diamond, diamondIn, barL, barR, tail);
+      kiteProp.visible = false;
+      root.add(kiteProp);
+
+      // Chundan Vallam Snake Boat Prop (for Vallam Kali bonus stage!)
+      const snakeBoat = new THREE.Group();
+      const hull = part(GEO.box, MAT.boatHullDynamic, 1.32, 0.42, 6.2, 0, 0.28, 0.2);
+      const stripe = part(GEO.box, MAT.boatTrimDynamic, 1.38, 0.1, 5.8, 0, 0.42, 0.2, false);
+      // Iconic tall curving Chundan stern (Amaram) & prow
+      const stern = part(GEO.cone, MAT.boatHullDynamic, 0.55, 2.1, 0.75, 0, 1.25, -2.85);
+      stern.rotation.x = -0.25;
+      const sternGold = part(GEO.sphere, MAT.boatTrimDynamic, 0.38, 0.38, 0.38, 0, 2.25, -3.1, false);
+      const prow = part(GEO.cone, MAT.boatHullDynamic, 0.48, 1.35, 0.65, 0, 0.75, 3.35);
+      prow.rotation.x = 0.55;
+      const paddles = [];
+      for (const pz of [-1.4, 0.2, 1.7]) {
+        for (const side of [-1, 1]) {
+          const oar = part(GEO.box, MAT.wood, 0.1, 1.15, 0.22, side * 0.82, 0.32, pz, false);
+          oar.rotation.z = side * 0.65;
+          snakeBoat.add(oar);
+          paddles.push({ oar, side });
+        }
+      }
+      snakeBoat.add(hull, stripe, stern, sternGold, prow);
+      snakeBoat.visible = false;
+      root.add(snakeBoat);
+
+      scene.add(root);
+
+      return {
+        root, bodyPivot, shirtMesh, munduGroup, headGroup,
+        boyHair, girlHairGroup, headband, bindi,
+        armL, armR, legL, legR,
+        shieldAura, umbrellaProp, kiteProp, snakeBoat, paddles,
+        applyCosmetics() {
+          const charObj = SHOP_CATALOG.characters.find((c) => c.id === save.character) || SHOP_CATALOG.characters[0];
+          const outObj = SHOP_CATALOG.outfits.find((o) => o.id === save.outfit) || SHOP_CATALOG.outfits[0];
+          const boatObj = SHOP_CATALOG.boats.find((b) => b.id === save.boat) || SHOP_CATALOG.boats[0];
+          const isGirl = charObj.gender === 'girl';
+          MAT.shirtDynamic.color.setHex(isGirl ? outObj.shirtGirl : outObj.shirtBoy);
+          MAT.munduDynamic.color.setHex(outObj.mundu);
+          MAT.borderDynamic.color.setHex(outObj.border);
+          MAT.boatHullDynamic.color.setHex(boatObj.hull);
+          MAT.boatTrimDynamic.color.setHex(boatObj.trim);
+          boyHair.visible = !isGirl;
+          girlHairGroup.visible = isGirl;
+          headband.visible = Boolean(charObj.headband);
+          bindi.visible = Boolean(charObj.bindi);
+        }
+      };
+    }
+
+    const runner = buildRunner();
+    runner.applyCosmetics();
+
+    // =========================================================================
+    // OBSTACLES, POWER-UPS, COCONUTS, POOKALAM FLOWERS & KITE RINGS POOLS
+    // =========================================================================
+    const OBSTACLE_SPECS = {
+      handcart:        { action: 'jump',  softBump: false, halfW: 0.85, halfD: 0.75, minY: 0, maxY: 1.0 },
+      puddle:          { action: 'jump',  softBump: true,  halfW: 0.92, halfD: 0.95, minY: 0, maxY: 0.28 },
+      fallen_coconut:  { action: 'jump',  softBump: true,  halfW: 0.80, halfD: 0.65, minY: 0, maxY: 0.78 },
+      low_branch:      { action: 'slide', softBump: false, halfW: 0.95, halfD: 0.55, minY: 1.18, maxY: 2.6 },
+      festival_banner: { action: 'slide', softBump: false, halfW: 1.02, halfD: 0.40, minY: 1.18, maxY: 2.7 },
+      bamboo_pole:     { action: 'slide', softBump: false, halfW: 1.02, halfD: 0.35, minY: 1.18, maxY: 2.4 },
+      bullock_cart:    { action: 'avoid', softBump: false, halfW: 0.92, halfD: 1.75, minY: 0, maxY: 2.6 },
+      autorickshaw:    { action: 'avoid', softBump: false, halfW: 0.88, halfD: 1.35, minY: 0, maxY: 2.15 },
+      parked_bus:      { action: 'avoid', softBump: false, halfW: 0.98, halfD: 2.55, minY: 0, maxY: 2.95 },
+      cow:             { action: 'avoid', softBump: false, halfW: 0.78, halfD: 1.10, minY: 0, maxY: 1.75 }
+    };
+
+    function createObstacleMesh(type) {
+      const g = new THREE.Group();
+      if (type === 'handcart') {
+        const wL = part(GEO.cyl, MAT.wheel, 0.72, 0.1, 0.72, -0.8, 0.38, 0);
+        wL.rotation.z = Math.PI / 2;
+        const wR = wL.clone(); wR.position.x = 0.8;
+        g.add(
+          part(GEO.box, MAT.wood, 1.5, 0.16, 1.2, 0, 0.56, 0),
+          part(GEO.box, MAT.woodDark, 1.5, 0.28, 0.1, 0, 0.74, 0.55),
+          part(GEO.box, MAT.woodDark, 1.5, 0.28, 0.1, 0, 0.74, -0.55),
+          wL, wR,
+          part(GEO.sphere, MAT.coconutGreen, 0.38, 0.38, 0.38, -0.3, 0.82, 0.1),
+          part(GEO.sphere, MAT.coconutGreen, 0.38, 0.38, 0.38, 0.25, 0.82, -0.1),
+          part(GEO.sphere, MAT.coconutBrown, 0.36, 0.36, 0.36, 0, 0.85, 0.2)
+        );
+      } else if (type === 'puddle') {
+        g.add(
+          part(GEO.cyl, MAT.redSoil, 2.02, 0.03, 2.05, 0, 0.035, 0, false),
+          part(GEO.cyl, MAT.puddle, 1.85, 0.05, 1.9, 0, 0.05, 0, false)
+        );
+      } else if (type === 'fallen_coconut') {
+        const frond = part(GEO.box, MAT.leaf, 1.4, 0.08, 0.42, 0, 0.08, -0.1);
+        frond.rotation.y = 0.35;
+        g.add(
+          frond,
+          part(GEO.sphere, MAT.coconutBrown, 0.52, 0.48, 0.52, -0.32, 0.26, 0.12),
+          part(GEO.sphere, MAT.coconutBrown, 0.48, 0.46, 0.48, 0.26, 0.25, 0.05),
+          part(GEO.sphere, MAT.coconutGreen, 0.45, 0.44, 0.45, -0.02, 0.52, 0.08)
+        );
+      } else if (type === 'low_branch') {
+        const branch = part(GEO.cyl, MAT.wood, 0.28, 2.3, 0.28, 0, 1.65, 0);
+        branch.rotation.z = Math.PI / 2;
+        g.add(
+          part(GEO.cyl, MAT.woodDark, 0.36, 2.6, 0.36, -1.1, 1.3, 0),
+          branch,
+          part(GEO.sphere, MAT.leaf, 1.1, 0.65, 0.9, -0.3, 1.95, 0),
+          part(GEO.sphere, MAT.leafLight, 1.0, 0.6, 0.85, 0.55, 1.85, 0.05)
+        );
+      } else if (type === 'festival_banner') {
+        for (let bx = -0.75; bx <= 0.75; bx += 0.5) {
+          const flag = part(GEO.cone, bx === 0 ? MAT.bannerTeal : MAT.bannerGold, 0.34, 0.34, 0.12, bx, 1.34, 0);
+          flag.rotation.x = Math.PI;
+          g.add(flag);
+        }
+        g.add(
+          part(GEO.cyl, MAT.bamboo, 0.14, 2.7, 0.14, -1.06, 1.35, 0),
+          part(GEO.cyl, MAT.bamboo, 0.14, 2.7, 0.14, 1.06, 1.35, 0),
+          part(GEO.box, MAT.bannerPink, 2.1, 0.72, 0.1, 0, 1.95, 0),
+          part(GEO.box, MAT.bannerGold, 2.12, 0.14, 0.12, 0, 1.56, 0)
+        );
+      } else if (type === 'bamboo_pole') {
+        const bar1 = part(GEO.cyl, MAT.bamboo, 0.16, 2.3, 0.16, 0, 1.52, 0);
+        bar1.rotation.z = Math.PI / 2;
+        const bar2 = part(GEO.cyl, MAT.bamboo, 0.13, 2.3, 0.13, 0, 2.05, 0);
+        bar2.rotation.z = Math.PI / 2;
+        g.add(
+          part(GEO.cyl, MAT.bamboo, 0.15, 2.35, 0.15, -1.05, 1.17, 0),
+          part(GEO.cyl, MAT.bamboo, 0.15, 2.35, 0.15, 1.05, 1.17, 0),
+          bar1, bar2
+        );
+      } else if (type === 'bullock_cart') {
+        const hood = part(GEO.cyl, MAT.thatch, 1.62, 2.0, 1.3, 0, 1.55, -0.45);
+        hood.rotation.x = Math.PI / 2;
+        const wL = part(GEO.cyl, MAT.woodDark, 1.25, 0.12, 1.25, -0.9, 0.62, -0.45);
+        wL.rotation.z = Math.PI / 2;
+        const wR = wL.clone(); wR.position.x = 0.9;
+        for (const [lx, lz] of [[-0.32, 0.72], [0.32, 0.72], [-0.32, 1.55], [0.32, 1.55]]) {
+          g.add(part(GEO.box, MAT.cowBody, 0.18, 0.65, 0.18, lx, 0.33, lz));
+        }
+        g.add(
+          part(GEO.box, MAT.wood, 1.65, 0.22, 2.2, 0, 0.85, -0.45),
+          hood, wL, wR,
+          part(GEO.box, MAT.cowBody, 0.95, 0.85, 1.25, 0, 0.95, 1.15),
+          part(GEO.box, MAT.cowBody, 0.55, 0.55, 0.55, 0, 1.22, 1.85),
+          part(GEO.cone, MAT.autoYellow, 0.12, 0.42, 0.12, -0.24, 1.58, 1.85),
+          part(GEO.cone, MAT.autoYellow, 0.12, 0.42, 0.12, 0.24, 1.58, 1.85)
+        );
+      } else if (type === 'autorickshaw') {
+        const wF = part(GEO.cyl, MAT.wheel, 0.52, 0.16, 0.52, 0, 0.26, 1.3);
+        wF.rotation.z = Math.PI / 2;
+        const wL = wF.clone(); wL.position.set(-0.78, 0.26, -0.75);
+        const wR = wF.clone(); wR.position.set(0.78, 0.26, -0.75);
+        g.add(
+          part(GEO.box, MAT.autoYellow, 1.55, 0.85, 2.35, 0, 0.65, 0),
+          part(GEO.box, MAT.autoBlack, 1.52, 0.85, 1.85, 0, 1.5, -0.15),
+          part(GEO.box, MAT.glass, 1.32, 0.58, 0.1, 0, 1.42, 0.78),
+          part(GEO.box, MAT.autoYellow, 0.78, 0.68, 0.45, 0, 0.58, 1.32),
+          part(GEO.sphere, MAT.lampGlow, 0.26, 0.26, 0.2, 0, 0.72, 1.56, false),
+          wF, wL, wR
+        );
+      } else if (type === 'parked_bus') {
+        for (const [wx, wz] of [[-0.92, 1.55], [0.92, 1.55], [-0.92, -1.55], [0.92, -1.55]]) {
+          const w = part(GEO.cyl, MAT.wheel, 0.78, 0.22, 0.78, wx, 0.39, wz);
+          w.rotation.z = Math.PI / 2;
+          g.add(w);
+        }
+        g.add(
+          part(GEO.box, MAT.busRed, 1.88, 1.65, 4.9, 0, 1.2, 0),
+          part(GEO.box, MAT.busCream, 1.84, 0.88, 4.84, 0, 2.35, 0),
+          part(GEO.box, MAT.busRed, 1.76, 0.18, 4.7, 0, 2.84, 0),
+          part(GEO.box, MAT.glass, 1.62, 0.68, 0.08, 0, 2.32, 2.43),
+          part(GEO.box, MAT.autoYellow, 1.1, 0.22, 0.08, 0, 2.75, 2.44, false)
+        );
+      } else if (type === 'cow') {
+        for (const [lx, lz] of [[-0.35, -0.62], [0.35, -0.62], [-0.35, 0.42], [0.35, 0.42]]) {
+          g.add(part(GEO.box, MAT.cowBody, 0.2, 0.65, 0.2, lx, 0.33, lz));
+        }
+        g.add(
+          part(GEO.box, MAT.cowBody, 1.02, 0.88, 1.55, 0, 0.96, -0.1),
+          part(GEO.box, MAT.cowSpot, 1.05, 0.48, 0.62, 0, 1.08, -0.15),
+          part(GEO.box, MAT.cowBody, 0.58, 0.56, 0.62, 0, 1.28, 0.86),
+          part(GEO.box, MAT.cowSpot, 0.46, 0.28, 0.22, 0, 1.14, 1.2),
+          part(GEO.cone, MAT.busRed, 0.11, 0.36, 0.11, -0.24, 1.65, 0.82),
+          part(GEO.cone, MAT.leafLight, 0.11, 0.36, 0.11, 0.24, 1.65, 0.82)
+        );
+      }
+      g.visible = false;
+      scene.add(g);
+      return g;
+    }
+
+    const obstaclePools = {};
+    const activeObstacles = [];
+    for (const type of Object.keys(OBSTACLE_SPECS)) {
+      obstaclePools[type] = [];
+      for (let i = 0; i < 6; i++) {
+        obstaclePools[type].push({ type, mesh: createObstacleMesh(type), lane: 1, z: 0, hit: false });
+      }
+    }
+
+    function acquireObstacle(type, lane, z) {
+      const pool = obstaclePools[type];
+      const item = pool.length > 0 ? pool.pop() : { type, mesh: createObstacleMesh(type), lane: 1, z: 0, hit: false };
+      item.lane = lane; item.z = z; item.hit = false;
+      item.mesh.position.set(LANES[lane], 0, z);
+      item.mesh.visible = true;
+      activeObstacles.push(item);
+      return item;
+    }
+
+    function releaseObstacle(idx) {
+      const item = activeObstacles[idx];
+      item.mesh.visible = false;
+      obstaclePools[item.type].push(item);
+      activeObstacles.splice(idx, 1);
+    }
+
+    // Power-ups Pool
+    const POWERUP_TYPES = ['tender_coconut', 'banana_chips', 'chenda_drum', 'umbrella'];
+    const powerupPools = {};
+    const activePowerups = [];
+
+    function createPowerupMesh(type) {
+      const g = new THREE.Group();
+      const halo = part(GEO.torus, MAT.bannerTeal, 1.1, 1.1, 1.1, 0, 0, 0, false);
+      halo.rotation.x = Math.PI / 2;
+      g.add(halo);
+      if (type === 'tender_coconut') {
+        const straw = part(GEO.cyl, MAT.bannerPink, 0.07, 0.55, 0.07, 0.12, 0.68, 0, false);
+        straw.rotation.z = -0.32;
+        g.add(
+          part(GEO.sphere, MAT.coconutGreen, 0.72, 0.82, 0.72, 0, 0.1, 0),
+          part(GEO.cyl, MAT.white, 0.42, 0.08, 0.42, 0, 0.46, 0, false),
+          straw
+        );
+      } else if (type === 'banana_chips') {
+        g.add(part(GEO.cyl, MAT.busRed, 0.78, 0.36, 0.62, 0, 0.05, 0));
+        for (const [cx, cz] of [[-0.16, 0.1], [0.18, 0.06], [0, -0.16], [-0.12, -0.1], [0.14, 0.18]]) {
+          const chip = part(GEO.cyl, MAT.bananaYellow, 0.3, 0.07, 0.3, cx, 0.28, cz, false);
+          chip.rotation.set(0.3, cx, -0.25);
+          g.add(chip);
+        }
+      } else if (type === 'chenda_drum') {
+        const body = part(GEO.cyl, MAT.wood, 0.58, 0.86, 0.58, 0, 0.18, 0);
+        body.rotation.z = 0.35;
+        const headT = part(GEO.cyl, MAT.mundu, 0.62, 0.08, 0.62, -0.15, 0.58, 0, false);
+        headT.rotation.z = 0.35;
+        const headB = part(GEO.cyl, MAT.mundu, 0.62, 0.08, 0.62, 0.15, -0.22, 0, false);
+        headB.rotation.z = 0.35;
+        g.add(body, headT, headB, part(GEO.torus, MAT.busRed, 0.72, 0.72, 0.72, 0, 0.18, 0, false));
+      } else if (type === 'umbrella') {
+        g.add(
+          part(GEO.cyl, MAT.woodDark, 0.07, 0.85, 0.07, 0, 0.08, 0, false),
+          part(GEO.cone, MAT.bannerPink, 1.05, 0.45, 1.05, 0, 0.48, 0),
+          part(GEO.sphere, MAT.bannerGold, 0.16, 0.16, 0.16, 0, 0.74, 0, false)
+        );
+      }
+      g.visible = false;
+      scene.add(g);
+      return g;
+    }
+
+    for (const type of POWERUP_TYPES) {
+      powerupPools[type] = [];
+      for (let i = 0; i < 3; i++) {
+        powerupPools[type].push({ type, mesh: createPowerupMesh(type), x: 0, y: 0, z: 0 });
+      }
+    }
+
+    function spawnPowerup(type, x, y, z) {
+      const pool = powerupPools[type];
+      const item = pool.length > 0 ? pool.pop() : { type, mesh: createPowerupMesh(type), x: 0, y: 0, z: 0 };
+      item.x = x; item.y = y; item.z = z;
+      item.mesh.position.set(x, y, z);
+      item.mesh.visible = true;
+      activePowerups.push(item);
+    }
+
+    function releasePowerup(idx) {
+      const item = activePowerups[idx];
+      item.mesh.visible = false;
+      powerupPools[item.type].push(item);
+      activePowerups.splice(idx, 1);
+    }
+
+    // Golden Coconuts Pool
+    const coconutPool = [];
+    const activeCoconuts = [];
+    function createGoldenCoconutMesh() {
+      const g = new THREE.Group();
+      g.add(
+        part(GEO.sphere, MAT.goldCoco, 0.54, 0.62, 0.54, 0, 0, 0),
+        part(GEO.cone, MAT.leafLight, 0.22, 0.24, 0.22, 0, 0.34, 0, false),
+        part(GEO.torus, MAT.bannerGold, 0.72, 0.72, 0.72, 0, 0, 0, false)
+      );
+      g.visible = false;
+      scene.add(g);
+      return g;
+    }
+    for (let i = 0; i < 90; i++) {
+      coconutPool.push({ mesh: createGoldenCoconutMesh(), x: 0, y: 0, z: 0 });
+    }
+    function spawnCoconut(x, y, z) {
+      const c = coconutPool.length > 0 ? coconutPool.pop() : { mesh: createGoldenCoconutMesh(), x: 0, y: 0, z: 0 };
+      c.x = x; c.y = y; c.z = z;
+      c.mesh.position.set(x, y, z);
+      c.mesh.visible = true;
+      activeCoconuts.push(c);
+    }
+    function releaseCoconut(idx) {
+      const c = activeCoconuts[idx];
+      c.mesh.visible = false;
+      coconutPool.push(c);
+      activeCoconuts.splice(idx, 1);
+    }
+
+    // Onam Pookalam Flowers Pool (4 colours: orange, white, yellow, red)
+    const FLOWER_SPECS = {
+      orange: { mat: MAT.flOrange, hex: '#fb8500', emoji: '🧡', ringId: 'pk-ring-orange' },
+      white:  { mat: MAT.flWhite,  hex: '#ffffff', emoji: '🤍', ringId: 'pk-ring-white' },
+      yellow: { mat: MAT.flYellow, hex: '#ffd60a', emoji: '💛', ringId: 'pk-ring-yellow' },
+      red:    { mat: MAT.flRed,    hex: '#e63946', emoji: '❤️', ringId: 'pk-ring-red' }
+    };
+    const FLOWER_KEYS = Object.keys(FLOWER_SPECS);
+    const flowerPool = [];
+    const activeFlowers = [];
+
+    function createFlowerMesh() {
+      const g = new THREE.Group();
+      const petals = [];
+      for (let p = 0; p < 5; p++) {
+        const ang = (p / 5) * Math.PI * 2;
+        const pet = part(GEO.sphere, MAT.flOrange, 0.36, 0.16, 0.36, Math.cos(ang) * 0.26, 0, Math.sin(ang) * 0.26, false);
+        g.add(pet);
+        petals.push(pet);
+      }
+      g.add(part(GEO.sphere, MAT.goldCoco, 0.26, 0.2, 0.26, 0, 0.04, 0, false));
+      g.rotation.x = 0.55;
+      g.visible = false;
+      scene.add(g);
+      return { group: g, petals };
+    }
+    for (let i = 0; i < 36; i++) {
+      flowerPool.push({ ...createFlowerMesh(), color: 'orange', x: 0, y: 0, z: 0 });
+    }
+    function spawnFlower(color, x, y, z) {
+      const f = flowerPool.length > 0 ? flowerPool.pop() : { ...createFlowerMesh(), color: 'orange', x: 0, y: 0, z: 0 };
+      f.color = color;
+      f.x = x; f.y = y; f.z = z;
+      const mat = FLOWER_SPECS[color].mat;
+      for (let i = 0; i < f.petals.length; i++) f.petals[i].material = mat;
+      f.group.position.set(x, y, z);
+      f.group.visible = true;
+      activeFlowers.push(f);
+    }
+    function releaseFlower(idx) {
+      const f = activeFlowers[idx];
+      f.group.visible = false;
+      flowerPool.push(f);
+      activeFlowers.splice(idx, 1);
+    }
+
+    // Kite Festival Sky Coin Rings Pool
+    const kiteRingPool = [];
+    const activeKiteRings = [];
+    function createKiteRingMesh() {
+      const g = new THREE.Group();
+      const hoop = new THREE.Mesh(GEO.bigRing, MAT.goldCoco);
+      g.add(hoop);
+      for (let k = 0; k < 6; k++) {
+        const ang = (k / 6) * Math.PI * 2;
+        g.add(part(GEO.sphere, MAT.bananaYellow, 0.34, 0.34, 0.34, Math.cos(ang) * 1.45, Math.sin(ang) * 1.45, 0, false));
+      }
+      g.visible = false;
+      scene.add(g);
+      return g;
+    }
+    for (let i = 0; i < 10; i++) {
+      kiteRingPool.push({ mesh: createKiteRingMesh(), x: 0, y: 0, z: 0, passed: false });
+    }
+    function spawnKiteRing(x, y, z) {
+      const r = kiteRingPool.length > 0 ? kiteRingPool.pop() : { mesh: createKiteRingMesh(), x: 0, y: 0, z: 0, passed: false };
+      r.x = x; r.y = y; r.z = z; r.passed = false;
+      r.mesh.position.set(x, y, z);
+      r.mesh.visible = true;
+      activeKiteRings.push(r);
+    }
+    function releaseKiteRing(idx) {
+      const r = activeKiteRings[idx];
+      r.mesh.visible = false;
+      kiteRingPool.push(r);
+      activeKiteRings.splice(idx, 1);
+    }
+
+    // Particles Pool
+    const particlePool = [];
+    const activeParticles = [];
+    for (let i = 0; i < 64; i++) {
+      const m = part(GEO.box, MAT.goldCoco, 0.16, 0.16, 0.16, 0, 0, 0, false);
+      m.visible = false;
+      scene.add(m);
+      particlePool.push({ mesh: m, vx: 0, vy: 0, vz: 0, life: 0 });
+    }
+    function burstParticles(x, y, z, mat, count = 8) {
+      for (let i = 0; i < count && particlePool.length > 0; i++) {
+        const p = particlePool.pop();
+        p.mesh.material = mat;
+        p.mesh.position.set(x, y, z);
+        p.mesh.visible = true;
+        const ang = (i / count) * Math.PI * 2 + Math.random() * 0.4;
+        const spd = 2.5 + Math.random() * 4.5;
+        p.vx = Math.cos(ang) * spd;
+        p.vy = 2.5 + Math.random() * 5.0;
+        p.vz = Math.sin(ang) * spd;
+        p.life = 0.45 + Math.random() * 0.25;
+        activeParticles.push(p);
+      }
+    }
+
+    // =========================================================================
+    // ATMOSPHERE CYCLE
+    // =========================================================================
+    const PHASES = [
+      { name: '☀️ Day',     sky: new THREE.Color(0x88d4f2), fog: new THREE.Color(0x9be0f7), dir: new THREE.Color(0xfff1d0), dirInt: 1.35, hemiInt: 1.05, lamps: false, fireflies: false, rain: 0 },
+      { name: '🌅 Sunset',  sky: new THREE.Color(0xf48c5f), fog: new THREE.Color(0xf7b267), dir: new THREE.Color(0xff9e5e), dirInt: 1.15, hemiInt: 0.88, lamps: true,  fireflies: false, rain: 0 },
+      { name: '🌙 Night',   sky: new THREE.Color(0x132238), fog: new THREE.Color(0x1b2f4a), dir: new THREE.Color(0x8ab4f8), dirInt: 0.48, hemiInt: 0.52, lamps: true,  fireflies: true,  rain: 0 },
+      { name: '🌧️ Monsoon', sky: new THREE.Color(0x5c7684), fog: new THREE.Color(0x6c8794), dir: new THREE.Color(0xc8d8e0), dirInt: 0.78, hemiInt: 0.82, lamps: true,  fireflies: false, rain: 1 }
+    ];
+    const tmpSky = new THREE.Color();
+    const tmpFog = new THREE.Color();
+    const tmpDir = new THREE.Color();
+
+    // =========================================================================
+    // GAME STATE, MISSIONS & 5 BONUS STAGES
+    // =========================================================================
+    const BONUS_ORDER = ['vallam', 'monsoon', 'pookalam', 'kite', 'chaya'];
+    const JUMP_TYPES = ['handcart', 'puddle', 'fallen_coconut'];
+    const SLIDE_TYPES = ['low_branch', 'festival_banner', 'bamboo_pole'];
+    const AVOID_TYPES = ['bullock_cart', 'autorickshaw', 'parked_bus', 'cow'];
+
+    const state = {
+      mode: 'menu',
+      lane: 1,
+      prevLane: 1,
+      x: 0,
+      vx: 0, // used for slippery lane drift in Monsoon Rush!
+      y: 0,
+      vy: 0,
+      isJumping: false,
+      slideTimer: 0,
+      stumbleTimer: 0,
+      stumbleAnim: 0,
+      celebrateTimer: 0,
+      shakeTimer: 0,
+      speed: BASE_SPEED,
+      distance: 0,
+      score: 0,
+      runCoconuts: 0,
+      nextSpawnZ: -40,
+      waveCount: 0,
+      animTime: 0,
+      cycleTime: 0,
+      // Power-ups
+      hasShield: false,
+      magnetTimer: 0,
+      chendaTimer: 0,
+      umbrellaTimer: 0,
+      landingGrace: 0,
+      // Bonus Stages (every 500 m)
+      nextBonusDist: 500,
+      bonusIndex: 0,
+      bonusStage: null, // null | 'vallam' | 'monsoon' | 'pookalam' | 'kite' | 'chaya'
+      bonusTimer: 0,
+      // Vallam Kali state
+      vallamPhase: 0,
+      vallamBoost: 0,
+      // Onam Pookalam state
+      pookalam: { orange: 0, white: 0, yellow: 0, red: 0, target: 3, completed: false },
+      // Kite Festival state
+      kiteTier: 0, // 0 = low sky (4.0m), 1 = high sky (6.4m)
+      // Chaya Break state
+      chayaCustomers: [],
+      chayaActiveIdx: 0,
+      chayaServed: 0
+    };
+
+    function pick(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    // =========================================================================
+    // MISSIONS & DAILY PROGRESSION TRACKING
+    // =========================================================================
+    function recordMissionEvent(type, amount = 1, isHighWatermark = false) {
+      let changed = false;
+      for (let i = 0; i < save.missions.length; i++) {
+        const m = save.missions[i];
+        if (m.type !== type) continue;
+        m.progress = isHighWatermark ? Math.max(m.progress, Math.floor(amount)) : m.progress + amount;
+        changed = true;
+        if (m.progress >= m.target) {
+          save.coconuts += m.reward;
+          AudioEngine.sfxPowerup();
+          showToast(`✅ Mission Complete: ${m.text}! +${m.reward} 🥥`, 2800);
+          const nextIdx = save.nextMissionIdx++;
+          const tier = Math.floor(nextIdx / MISSION_TEMPLATES.length);
+          save.missions[i] = createMissionFromIndex(nextIdx, tier);
+        }
+      }
+
+      // Daily Challenge
+      const dc = save.dailyChallenge;
+      if (dc && !dc.claimed && dc.type === type) {
+        dc.progress = isHighWatermark ? Math.max(dc.progress, Math.floor(amount)) : dc.progress + amount;
+        changed = true;
+        if (dc.progress >= dc.target) {
+          dc.progress = dc.target;
+          dc.claimed = true;
+          save.coconuts += dc.reward;
+          AudioEngine.sfxPowerup();
+          showToast(`🌟 Daily Challenge Complete! +${dc.reward} 🥥`, 3000);
+        }
+      }
+
+      if (changed) persistSave();
+    }
+
+    // =========================================================================
+    // BONUS STAGE LIFECYCLE (Every 500 m!)
+    // =========================================================================
+    const elBonusHud = document.getElementById('bonus-hud');
+    const elBonusHeaderCard = document.getElementById('bonus-header-card');
+    const elBonusTitle = document.getElementById('bonus-stage-title');
+    const elBonusSub = document.getElementById('bonus-stage-sub');
+    const elVallamWidget = document.getElementById('vallam-widget');
+    const elPookalamWidget = document.getElementById('pookalam-widget');
+    const elChayaWidget = document.getElementById('chaya-widget');
+
+    const SNACK_MENU = [
+      { id: 'chaya',      name: 'Meter Chaya',  emoji: '☕' },
+      { id: 'pazhampori', name: 'Pazham Pori',  emoji: '🍌' },
+      { id: 'vada',       name: 'Parippu Vada', emoji: '🧆' },
+      { id: 'unniyappam', name: 'Unniyappam',   emoji: '🍯' }
+    ];
+    const CUSTOMER_FACES = ['👴', '👵', '🧑🏽‍🌾', '👩🏽‍🏫', '👦🏽', '👧🏽'];
+
+    function renderChayaCustomers() {
+      const wrap = document.getElementById('chaya-customers');
+      wrap.innerHTML = '';
+      state.chayaCustomers.forEach((c, idx) => {
+        const div = document.createElement('div');
+        div.className = 'cust-card' + (idx === state.chayaActiveIdx ? ' active-order' : '');
+        div.innerHTML = `<div style="font-size:1.5rem;">${c.face}</div>
+          <div style="font-size:1.25rem; margin-top:2px;">${c.snack.emoji}</div>
+          <div style="font-size:0.72rem; font-weight:800; color:#1b4332;">${c.snack.name}</div>`;
+        wrap.appendChild(div);
+      });
+    }
+
+    function renderPookalamHud() {
+      const countsEl = document.getElementById('pookalam-counts');
+      countsEl.innerHTML = '';
+      for (const key of FLOWER_KEYS) {
+        const spec = FLOWER_SPECS[key];
+        const got = Math.min(state.pookalam[key], state.pookalam.target);
+        const done = got >= state.pookalam.target;
+        document.getElementById(spec.ringId).setAttribute('fill', done ? spec.hex : '#2f3e36');
+        const badge = document.createElement('span');
+        badge.className = 'fl-badge' + (done ? ' done' : '');
+        badge.textContent = `${spec.emoji} ${got}/${state.pookalam.target}`;
+        countsEl.appendChild(badge);
+      }
+    }
+
+    function clearRoadAhead() {
+      while (activeObstacles.length > 0) releaseObstacle(activeObstacles.length - 1);
+      while (activeFlowers.length > 0) releaseFlower(activeFlowers.length - 1);
+      while (activeKiteRings.length > 0) releaseKiteRing(activeKiteRings.length - 1);
+    }
+
+    function startBonusStage(kind) {
+      clearRoadAhead();
+      state.bonusStage = kind;
+      state.stumbleTimer = 0;
+      state.slideTimer = 0;
+      state.isJumping = false;
+      state.umbrellaTimer = 0;
+      runner.umbrellaProp.visible = false;
+      recordMissionEvent('bonus', 1);
+      AudioEngine.sfxPowerup();
+
+      elBonusHud.hidden = false;
+      elBonusHeaderCard.hidden = false;
+      elVallamWidget.hidden = true;
+      elPookalamWidget.hidden = true;
+      elChayaWidget.hidden = true;
+
+      if (kind === 'vallam') {
+        state.bonusTimer = 15.0;
+        state.vallamPhase = 0;
+        state.vallamBoost = 0;
+        state.y = 0.25;
+        backwaterPlane.visible = true;
+        runner.snakeBoat.visible = true;
+        elVallamWidget.hidden = false;
+        elBonusTitle.textContent = '🛶 Vallam Kali — Snake Boat Race!';
+        showToast('🛶 Vallam Kali! Tap ROW in the green rhythm zone!');
+        state.nextSpawnZ = -28;
+      } else if (kind === 'monsoon') {
+        state.bonusTimer = 16.0;
+        state.vx = 0;
+        elBonusTitle.textContent = '🌧️ Monsoon Rush!';
+        showToast('🌧️ Monsoon Rush! Puddles, rain splashes & slippery lanes!');
+        state.nextSpawnZ = -30;
+      } else if (kind === 'pookalam') {
+        state.bonusTimer = 18.0;
+        state.pookalam = { orange: 0, white: 0, yellow: 0, red: 0, target: 3, completed: false };
+        elPookalamWidget.hidden = false;
+        elBonusTitle.textContent = '🌸 Onam Pookalam!';
+        renderPookalamHud();
+        showToast('🌸 Collect all 4 flower colours to complete the Pookalam!');
+        state.nextSpawnZ = -24;
+      } else if (kind === 'kite') {
+        state.bonusTimer = 15.0;
+        state.kiteTier = 0;
+        runner.kiteProp.visible = true;
+        elBonusTitle.textContent = '🪁 Kite Festival!';
+        showToast('🪁 Fly over the paddy fields! Swipe Up/Down & Left/Right through coin rings!');
+        state.nextSpawnZ = -28;
+      } else if (kind === 'chaya') {
+        state.bonusTimer = 15.0;
+        state.chayaServed = 0;
+        state.chayaActiveIdx = 0;
+        state.chayaCustomers = [0, 1, 2].map(() => ({
+          face: pick(CUSTOMER_FACES),
+          snack: pick(SNACK_MENU)
+        }));
+        elBonusHeaderCard.hidden = true;
+        elChayaWidget.hidden = false;
+        chayaStageShop.visible = true;
+        state.lane = 1;
+        state.x = 0;
+        state.y = 0;
+        renderChayaCustomers();
+        showToast('☕ 15s Chaya Break! Tap the snack matching the highlighted customer!');
+      }
+    }
+
+    function endBonusStage() {
+      const finishedKind = state.bonusStage;
+      state.bonusStage = null;
+      state.bonusTimer = 0;
+      backwaterPlane.visible = false;
+      runner.snakeBoat.visible = false;
+      runner.kiteProp.visible = false;
+      chayaStageShop.visible = false;
+      elBonusHud.hidden = true;
+
+      clearRoadAhead();
+      state.y = finishedKind === 'kite' ? 4.0 : 0;
+      if (finishedKind === 'kite') {
+        state.isJumping = true;
+        state.vy = -4.0;
+      }
+      state.landingGrace = 1.6;
+      state.celebrateTimer = 1.1;
+      state.nextSpawnZ = -48;
+
+      if (finishedKind === 'monsoon') {
+        addRunCoconuts(20);
+        showToast('🌈 Monsoon Rush Survived! +20 🥥 Bonus!');
+      } else if (finishedKind === 'chaya') {
+        showToast(`☕ Chaya Break Done! Back on the road (+${state.chayaServed * 4} 🥥 tips)!`);
+      } else if (finishedKind === 'vallam') {
+        addRunCoconuts(15);
+        showToast('🛶 Vallam Kali Finish! +15 🥥 Trophy!');
+      } else if (finishedKind === 'kite') {
+        showToast('🪁 Safe touchdown from Kite Festival!');
+      }
+    }
+
+    function handleVallamRowTap() {
+      if (state.mode !== 'playing' || state.bonusStage !== 'vallam') return;
+      // Green target zone is 0.64 .. 0.90 of vallamPhase (0..1)
+      if (state.vallamPhase >= 0.60 && state.vallamPhase <= 0.93) {
+        state.vallamBoost = Math.min(14, state.vallamBoost + 6.5);
+        addRunCoconuts(2);
+        AudioEngine.sfxCoin();
+        burstParticles(state.x - 0.9, 0.3, 0, MAT.canalWater, 5);
+        burstParticles(state.x + 0.9, 0.3, 0, MAT.canalWater, 5);
+        showToast('🛶 Vanchipattu Rhythm Hit! +Speed & +2 🥥', 1000);
+      } else {
+        state.vallamBoost = Math.max(0, state.vallamBoost - 2);
+      }
+    }
+
+    function serveChayaSnack(snackId) {
+      if (state.mode !== 'playing' || state.bonusStage !== 'chaya') return;
+      const current = state.chayaCustomers[state.chayaActiveIdx];
+      if (!current) return;
+      if (current.snack.id === snackId) {
+        state.chayaServed++;
+        addRunCoconuts(4);
+        state.celebrateTimer = 0.65;
+        AudioEngine.sfxCoin();
+        burstParticles(0, 1.8, -1, MAT.goldCoco, 8);
+        state.chayaCustomers[state.chayaActiveIdx] = {
+          face: pick(CUSTOMER_FACES),
+          snack: pick(SNACK_MENU)
+        };
+        state.chayaActiveIdx = (state.chayaActiveIdx + 1) % 3;
+        renderChayaCustomers();
+      } else {
+        AudioEngine.sfxStumble();
+        showToast(`Oops! Customer asked for ${current.snack.emoji} ${current.snack.name}!`, 1100);
+      }
+    }
+
+    // =========================================================================
+    // SPAWNERS (Normal Village Road + Bonus Stage Waves)
+    // =========================================================================
+    function spawnBonusWave(z) {
+      if (state.bonusStage === 'vallam') {
+        const lane = Math.floor(Math.random() * 3);
+        for (let k = -2; k <= 2; k++) {
+          spawnCoconut(LANES[lane], 0.9, z + k * 2.4);
+        }
+      } else if (state.bonusStage === 'monsoon') {
+        // Puddles + coconuts + jumpable carts (always fair path!)
+        const openLane = Math.floor(Math.random() * 3);
+        for (let lane = 0; lane < 3; lane++) {
+          if (lane === openLane) {
+            for (let k = -1; k <= 1; k++) spawnCoconut(LANES[lane], 0.9, z + k * 2.2);
+          } else {
+            acquireObstacle('puddle', lane, z);
+            spawnCoconut(LANES[lane], 2.2, z);
+          }
+        }
+      } else if (state.bonusStage === 'pookalam') {
+        // Spawn vibrant flower rows across 2-3 lanes (bias toward still-needed colours!)
+        const needed = FLOWER_KEYS.filter((k) => state.pookalam[k] < state.pookalam.target);
+        const poolKeys = needed.length > 0 ? needed : FLOWER_KEYS;
+        for (let lane = 0; lane < 3; lane++) {
+          if (Math.random() < 0.78) {
+            spawnFlower(pick(poolKeys), LANES[lane], 0.95, z);
+          }
+        }
+      } else if (state.bonusStage === 'kite') {
+        const lane = Math.floor(Math.random() * 3);
+        const skyY = Math.random() < 0.5 ? 4.0 : 6.4;
+        spawnKiteRing(LANES[lane], skyY, z);
+      }
+    }
+
+    function spawnWave(z) {
+      if (state.bonusStage) {
+        spawnBonusWave(z);
+        return;
+      }
+      state.waveCount++;
+      const safeLane = Math.floor(Math.random() * 3);
+      const safeStyle = Math.random();
+      const spawnPowerThisWave = state.waveCount % 6 === 3;
+
+      for (let lane = 0; lane < 3; lane++) {
+        if (lane === safeLane) {
+          if (spawnPowerThisWave) {
+            spawnPowerup(pick(POWERUP_TYPES), LANES[lane], 0.95, z);
+          } else if (safeStyle < 0.46) {
+            for (let k = -2; k <= 2; k++) spawnCoconut(LANES[lane], 0.9, z + k * 2.2);
+          } else if (safeStyle < 0.75) {
+            acquireObstacle(pick(JUMP_TYPES), lane, z);
+            for (let k = -2; k <= 2; k++) {
+              const arcY = 0.9 + (1 - (k / 2.2) ** 2) * 1.65;
+              spawnCoconut(LANES[lane], arcY, z + k * 2.0);
+            }
+          } else {
+            acquireObstacle(pick(SLIDE_TYPES), lane, z);
+            for (let k = -1; k <= 1; k++) spawnCoconut(LANES[lane], 0.55, z + k * 2.0);
+          }
+        } else {
+          const r = Math.random();
+          if (r < 0.24) {
+            if (Math.random() < 0.35) spawnCoconut(LANES[lane], 0.9, z);
+          } else if (r < 0.65) {
+            acquireObstacle(pick(AVOID_TYPES), lane, z);
+          } else if (r < 0.83) {
+            acquireObstacle(pick(JUMP_TYPES), lane, z);
+          } else {
+            acquireObstacle(pick(SLIDE_TYPES), lane, z);
+          }
+        }
+      }
+    }
+
+    function clearWorldObjects() {
+      clearRoadAhead();
+      while (activeCoconuts.length > 0) releaseCoconut(activeCoconuts.length - 1);
+      while (activePowerups.length > 0) releasePowerup(activePowerups.length - 1);
+      for (let i = 0; i < NUM_CHUNKS; i++) roadChunks[i].position.z = -i * CHUNK_LEN;
+      backwaterPlane.visible = false;
+      chayaStageShop.visible = false;
+      runner.snakeBoat.visible = false;
+      runner.kiteProp.visible = false;
+      elBonusHud.hidden = true;
+    }
+
+    function addRunCoconuts(n) {
+      const mult = state.chendaTimer > 0 ? 2 : 1;
+      state.runCoconuts += n;
+      state.score += n * 15 * mult;
+      recordMissionEvent('coconuts', n);
+    }
+
+    // =========================================================================
+    // UI, SHOP & MISSIONS RENDERING
+    // =========================================================================
+    const elHud = document.getElementById('hud');
+    const elStart = document.getElementById('start-screen');
+    const elScore = document.getElementById('hud-score');
+    const elMult = document.getElementById('hud-mult');
+    const elDist = document.getElementById('hud-dist');
+    const elCoco = document.getElementById('hud-coco');
+    const elBonusM = document.getElementById('hud-bonus-m');
+    const elCycle = document.getElementById('hud-cycle');
+    const elStumble = document.getElementById('hud-stumble');
+    const elStumbleT = document.getElementById('hud-stumble-t');
+    const elToast = document.getElementById('toast-banner');
+
+    let toastTimeout = null;
+    function showToast(msg, ms = 2200) {
+      elToast.textContent = msg;
+      elToast.classList.add('visible');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => elToast.classList.remove('visible'), ms);
+    }
+
+    function renderQuickCharPicker() {
+      const wrap = document.getElementById('quick-char-picker');
+      wrap.innerHTML = '';
+      for (const c of SHOP_CATALOG.characters) {
+        if (!save.unlockedCharacters.includes(c.id)) continue;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'char-btn' + (save.character === c.id ? ' active' : '');
+        btn.textContent = (c.gender === 'girl' ? '🏃‍♀️ ' : '🏃‍♂️ ') + c.name;
+        btn.addEventListener('click', () => {
+          save.character = c.id;
+          persistSave();
+          runner.applyCosmetics();
+          state.celebrateTimer = 0.9;
+          syncMenuStats();
+        });
+        wrap.appendChild(btn);
+      }
+    }
+
+    function syncMenuStats() {
+      document.getElementById('menu-best').textContent = Math.floor(save.bestScore).toLocaleString();
+      document.getElementById('menu-coco').textContent = save.coconuts.toLocaleString();
+      document.getElementById('shop-coco-bal').textContent = save.coconuts.toLocaleString();
+      renderQuickCharPicker();
+      const canClaimDaily = save.dailyRewardLastDate !== todayKey();
+      document.getElementById('daily-dot').hidden = !canClaimDaily;
+
+      const muteIcon = save.muted ? '🔇' : '🔊';
+      document.getElementById('btn-menu-mute').textContent = muteIcon;
+      document.getElementById('btn-hud-mute').textContent = muteIcon;
+      document.getElementById('btn-set-mute').textContent = save.muted ? 'Muted 🔇' : 'On 🔊';
+      document.getElementById('btn-set-quality').textContent = save.highQuality ? 'High ✨' : 'Balanced ⚡';
+    }
+
+    let activeShopTab = 'characters';
+    function renderShop() {
+      document.getElementById('shop-coco-bal').textContent = save.coconuts.toLocaleString();
+      document.querySelectorAll('[data-shoptab]').forEach((b) => {
+        b.classList.toggle('active', b.dataset.shoptab === activeShopTab);
+      });
+      const container = document.getElementById('shop-items-container');
+      container.innerHTML = '';
+
+      const items = SHOP_CATALOG[activeShopTab];
+      const unlockedList = activeShopTab === 'characters'
+        ? save.unlockedCharacters
+        : activeShopTab === 'outfits' ? save.unlockedOutfits : save.unlockedBoats;
+      const equippedId = activeShopTab === 'characters'
+        ? save.character
+        : activeShopTab === 'outfits' ? save.outfit : save.boat;
+
+      for (const item of items) {
+        const isUnlocked = unlockedList.includes(item.id);
+        const isEquipped = equippedId === item.id;
+        const card = document.createElement('div');
+        card.className = 'shop-item' + (isEquipped ? ' equipped' : '');
+        const swatchColor = item.color || item.swatch || '#ffb703';
+
+        let actionHtml = '';
+        if (isEquipped) {
+          actionHtml = `<button type="button" class="btn-secondary" disabled style="opacity:0.75;">✓ Equipped</button>`;
+        } else if (isUnlocked) {
+          actionHtml = `<button type="button" class="btn-secondary" data-equip="${item.id}">Equip</button>`;
+        } else {
+          const canAfford = save.coconuts >= item.cost;
+          actionHtml = `<button type="button" class="btn-primary" data-buy="${item.id}" style="width:100%; padding:0.45rem; font-size:0.88rem; ${canAfford ? '' : 'opacity:0.55;'}">Buy • 🥥 ${item.cost}</button>`;
+        }
+
+        card.innerHTML = `
+          <div style="display:flex; gap:0.55rem; align-items:center;">
+            <span class="swatch" style="background:${swatchColor}"></span>
+            <div>
+              <strong style="font-size:0.92rem; color:#1b4332;">${item.name}</strong>
+              <div style="font-size:0.76rem; color:#5c6760; margin-top:2px;">${item.desc}</div>
+            </div>
+          </div>
+          ${actionHtml}
+        `;
+        container.appendChild(card);
+      }
+
+      container.querySelectorAll('[data-equip]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.equip;
+          if (activeShopTab === 'characters') save.character = id;
+          else if (activeShopTab === 'outfits') save.outfit = id;
+          else save.boat = id;
+          persistSave();
+          runner.applyCosmetics();
+          state.celebrateTimer = 1.0;
+          AudioEngine.sfxCoin();
+          renderShop();
+          syncMenuStats();
+        });
+      });
+
+      container.querySelectorAll('[data-buy]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.buy;
+          const item = items.find((x) => x.id === id);
+          if (!item) return;
+          if (save.coconuts < item.cost) {
+            AudioEngine.sfxStumble();
+            return;
+          }
+          save.coconuts -= item.cost;
+          unlockedList.push(item.id);
+          if (activeShopTab === 'characters') save.character = id;
+          else if (activeShopTab === 'outfits') save.outfit = id;
+          else save.boat = id;
+          persistSave();
+          runner.applyCosmetics();
+          state.celebrateTimer = 1.2;
+          AudioEngine.sfxPowerup();
+          renderShop();
+          syncMenuStats();
+        });
+      });
+    }
+
+    const DAILY_REWARDS = [30, 45, 60, 80, 100, 125, 200];
+    function renderMissionsModal() {
+      const today = todayKey();
+      const canClaim = save.dailyRewardLastDate !== today;
+      const streakIdx = save.dailyStreak % DAILY_REWARDS.length;
+      const rewardAmt = DAILY_REWARDS[streakIdx];
+      document.getElementById('daily-reward-title').textContent = `🎁 Day ${streakIdx + 1} Village Gift (+${rewardAmt} 🥥)`;
+      document.getElementById('daily-reward-desc').textContent = canClaim
+        ? 'Your daily tender-coconut basket is ready!'
+        : 'Claimed for today! Come back tomorrow for a bigger basket.';
+      const btnClaim = document.getElementById('btn-claim-daily');
+      btnClaim.disabled = !canClaim;
+      btnClaim.textContent = canClaim ? `Claim +${rewardAmt} 🥥` : 'Claimed ✓';
+      btnClaim.style.opacity = canClaim ? '1' : '0.6';
+
+      // Daily Challenge
+      if (!save.dailyChallenge || save.dailyChallenge.date !== today) {
+        save.dailyChallenge = buildDailyChallenge(today);
+        persistSave();
+      }
+      const dc = save.dailyChallenge;
+      document.getElementById('daily-chal-text').textContent = `🌟 ${dc.text}`;
+      document.getElementById('daily-chal-rew').textContent = dc.claimed ? 'Completed ✓' : `+${dc.reward} 🥥`;
+      const dcPct = Math.min(100, (dc.progress / dc.target) * 100);
+      document.getElementById('daily-chal-bar').style.width = `${dcPct}%`;
+      document.getElementById('daily-chal-prog').textContent = `${dc.progress} / ${dc.target}`;
+
+      // 3 Active Missions
+      const list = document.getElementById('missions-list');
+      list.innerHTML = '';
+      for (const m of save.missions) {
+        const pct = Math.min(100, (m.progress / m.target) * 100);
+        const div = document.createElement('div');
+        div.className = 'mission-card';
+        div.innerHTML = `
+          <div class="mission-top">
+            <span>${m.text}</span>
+            <span style="color:#2d6a4f;">+${m.reward} 🥥</span>
+          </div>
+          <div class="prog-bar"><div class="prog-fill" style="width:${pct}%"></div></div>
+          <div style="font-size:0.76rem; color:#5c6760; margin-top:0.22rem;">${m.progress} / ${m.target}</div>
+        `;
+        list.appendChild(div);
+      }
+    }
+
+    syncMenuStats();
+
+    // =========================================================================
+    // RUN FLOW, POWER-UPS & COLLISIONS
+    // =========================================================================
+    function startRun() {
+      AudioEngine.ensure();
+      if (!save.tutorialSeen) {
+        save.tutorialSeen = true;
+        persistSave();
+        const dlgTut = document.getElementById('dlg-tutorial');
+        dlgTut.showModal();
+        dlgTut.addEventListener('close', () => beginGameplay(), { once: true });
+        return;
+      }
+      beginGameplay();
+    }
+
+    function beginGameplay() {
+      AudioEngine.ensure();
+      clearWorldObjects();
+      state.mode = 'playing';
+      state.lane = 1;
+      state.prevLane = 1;
+      state.x = 0;
+      state.vx = 0;
+      state.y = 0;
+      state.vy = 0;
+      state.isJumping = false;
+      state.slideTimer = 0;
+      state.stumbleTimer = 0;
+      state.stumbleAnim = 0;
+      state.celebrateTimer = 0;
+      state.shakeTimer = 0;
+      state.speed = BASE_SPEED;
+      state.distance = 0;
+      state.score = 0;
+      state.runCoconuts = 0;
+      state.nextSpawnZ = -42;
+      state.waveCount = 0;
+      state.hasShield = false;
+      state.magnetTimer = 0;
+      state.chendaTimer = 0;
+      state.umbrellaTimer = 0;
+      state.landingGrace = 0;
+      state.nextBonusDist = 500;
+      state.bonusIndex = 0;
+      state.bonusStage = null;
+      state.bonusTimer = 0;
+
+      runner.shieldAura.visible = false;
+      runner.umbrellaProp.visible = false;
+      runner.root.position.set(0, 0, 0);
+      runner.root.rotation.set(0, Math.PI, 0);
+
+      for (let i = 0; i < 6; i++) {
+        spawnWave(state.nextSpawnZ);
+        state.nextSpawnZ -= 21;
+      }
+
+      elStart.hidden = true;
+      elHud.hidden = false;
+      showToast('🌴 Kerala Run! Next bonus festival at 500 m!');
+    }
+
+    function activatePowerup(type) {
+      AudioEngine.sfxPowerup();
+      recordMissionEvent('powerup', 1);
+      burstParticles(state.x, state.y + 1.2, 0, MAT.bannerTeal, 12);
+      if (type === 'tender_coconut') {
+        state.hasShield = true;
+        runner.shieldAura.visible = true;
+        showToast('🥥 Tender Coconut Shield! Protects against 1 crash');
+      } else if (type === 'banana_chips') {
+        state.magnetTimer = 8.0;
+        showToast('🍌 Banana Chips Magnet! Pulling coconuts for 8s');
+      } else if (type === 'chenda_drum') {
+        state.chendaTimer = 10.0;
+        showToast('🥁 Chenda Melam! 2× Score for 10s!');
+      } else if (type === 'umbrella') {
+        state.umbrellaTimer = 5.0;
+        state.isJumping = false;
+        state.slideTimer = 0;
+        runner.umbrellaProp.visible = true;
+        for (let k = 1; k <= 7; k++) spawnCoconut(LANES[k % 3], 4.4, -k * 7.5);
+        showToast('☂️ Monsoon Umbrella! Floating above obstacles for 5s');
+      }
+    }
+
+    function absorbWithShield() {
+      state.hasShield = false;
+      runner.shieldAura.visible = false;
+      state.landingGrace = 0.85;
+      state.shakeTimer = 0.25;
+      AudioEngine.sfxPowerup();
+      burstParticles(state.x, state.y + 1.2, 0, MAT.leafLight, 14);
+      showToast('🛡️ Tender Coconut Shield saved you!');
+    }
+
+    function triggerStumble(reasonText) {
+      if (state.bonusStage) return; // Bonus stages are celebratory & non-lethal
+      if (state.hasShield) {
+        absorbWithShield();
+        return;
+      }
+      AudioEngine.sfxStumble();
+      if (state.stumbleTimer > 0) {
+        endRun(reasonText || 'Second stumble within 5 seconds!');
+        return;
+      }
+      state.stumbleTimer = 5.0;
+      state.stumbleAnim = 0.55;
+      state.shakeTimer = 0.32;
+      burstParticles(state.x, state.y + 1.1, 0, MAT.redSoil, 10);
+      showToast('⚠️ Stumbled! Avoid another bump for 5s!');
+    }
+
+    function endRun(reason) {
+      if (state.hasShield) {
+        absorbWithShield();
+        return;
+      }
+      AudioEngine.sfxCrash();
+      AudioEngine.setRainLevel(0);
+      state.mode = 'gameover';
+      state.shakeTimer = 0.45;
+      runner.umbrellaProp.visible = false;
+      runner.kiteProp.visible = false;
+      runner.snakeBoat.visible = false;
+      backwaterPlane.visible = false;
+      chayaStageShop.visible = false;
+      elBonusHud.hidden = true;
+      burstParticles(state.x, state.y + 1.2, 0, MAT.bannerGold, 14);
+
+      const finalScore = Math.floor(state.score);
+      const finalDist = Math.floor(state.distance);
+      recordMissionEvent('distance', finalDist, true);
+
+      const isNewBest = finalScore > save.bestScore;
+      if (isNewBest) {
+        save.bestScore = finalScore;
+        state.celebrateTimer = 1.6;
+      }
+      if (finalDist > save.bestDistance) save.bestDistance = finalDist;
+      save.coconuts += state.runCoconuts;
+      persistSave();
+      syncMenuStats();
+
+      document.getElementById('go-reason').textContent = reason;
+      document.getElementById('go-score').textContent = finalScore.toLocaleString();
+      document.getElementById('go-dist').textContent = finalDist + 'm';
+      document.getElementById('go-coco').textContent = '+' + state.runCoconuts;
+      document.getElementById('go-best-msg').textContent = isNewBest
+        ? '🎉 NEW VILLAGE RECORD!'
+        : `Best Score: ${save.bestScore.toLocaleString()} • Wallet: 🥥 ${save.coconuts.toLocaleString()}`;
+
+      elHud.hidden = true;
+      if (!dlgGameOver.open) dlgGameOver.showModal();
+    }
+
+    function returnToMenu() {
+      AudioEngine.setRainLevel(0);
+      clearWorldObjects();
+      state.mode = 'menu';
+      state.x = 0;
+      state.y = 0;
+      runner.shieldAura.visible = false;
+      runner.umbrellaProp.visible = false;
+      elHud.hidden = true;
+      elStart.hidden = false;
+      syncMenuStats();
+    }
+
+    function togglePause() {
+      const dlgPause = document.getElementById('dlg-pause');
+      if (state.mode === 'playing') {
+        state.mode = 'paused';
+        AudioEngine.setRainLevel(0);
+        const mini = document.getElementById('pause-missions-mini');
+        mini.innerHTML = save.missions.map((m) =>
+          `<div style="font-size:0.84rem; padding:0.35rem 0; border-bottom:1px solid rgba(0,0,0,0.08); display:flex; justify-content:space-between;">
+             <span>🎯 ${m.text}</span><strong>${m.progress}/${m.target}</strong>
+           </div>`
+        ).join('');
+        if (!dlgPause.open) dlgPause.showModal();
+      } else if (state.mode === 'paused') {
+        if (dlgPause.open) dlgPause.close();
+        state.mode = 'playing';
+      }
+    }
+
+    document.getElementById('dlg-pause').addEventListener('close', () => {
+      if (state.mode === 'paused') state.mode = 'playing';
+    });
+
+    // =========================================================================
+    // CONTROLS (Mobile Swipes/Taps + Desktop Arrow/WASD/1-4/P)
+    // =========================================================================
+    function moveLane(delta) {
+      if (state.mode !== 'playing' || state.bonusStage === 'chaya') return;
+      const target = state.lane + delta;
+      if (target < 0 || target > 2) {
+        if (!state.bonusStage) triggerStumble('Tripped on the laterite roadside curb!');
+        return;
+      }
+      state.prevLane = state.lane;
+      state.lane = target;
+    }
+
+    function doJump() {
+      if (state.mode !== 'playing') return;
+      if (state.bonusStage === 'vallam') {
+        handleVallamRowTap();
+        return;
+      }
+      if (state.bonusStage === 'kite') {
+        state.kiteTier = 1;
+        AudioEngine.sfxJump();
+        return;
+      }
+      if (state.bonusStage === 'chaya' || state.umbrellaTimer > 0) return;
+      if (!state.isJumping) {
+        state.isJumping = true;
+        state.vy = JUMP_VEL;
+        state.slideTimer = 0;
+        AudioEngine.sfxJump();
+        recordMissionEvent('jump', 1);
+      }
+    }
+
+    function doSlide() {
+      if (state.mode !== 'playing') return;
+      if (state.bonusStage === 'kite') {
+        state.kiteTier = 0;
+        AudioEngine.sfxSlide();
+        return;
+      }
+      if (state.bonusStage === 'vallam' || state.bonusStage === 'chaya') return;
+      if (state.umbrellaTimer > 0) {
+        state.umbrellaTimer = 0;
+        runner.umbrellaProp.visible = false;
+        state.isJumping = true;
+        state.vy = -18;
+        state.landingGrace = 1.0;
+        return;
+      }
+      state.slideTimer = SLIDE_DURATION;
+      AudioEngine.sfxSlide();
+      recordMissionEvent('slide', 1);
+      if (state.isJumping) state.vy = -24;
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.repeat) return;
+      const k = e.key.toLowerCase();
+      if (k === 'p') {
+        if (state.mode === 'playing' || state.mode === 'paused') {
+          e.preventDefault();
+          togglePause();
+        }
+        return;
+      }
+      if (state.mode !== 'playing') return;
+
+      if (state.bonusStage === 'chaya') {
+        if (k === '1') serveChayaSnack('chaya');
+        else if (k === '2') serveChayaSnack('pazhampori');
+        else if (k === '3') serveChayaSnack('vada');
+        else if (k === '4') serveChayaSnack('unniyappam');
+        return;
+      }
+
+      if (e.key === ' ' && state.bonusStage === 'vallam') {
+        e.preventDefault();
+        handleVallamRowTap();
+        return;
+      }
+      if (e.key === 'ArrowLeft' || k === 'a') { e.preventDefault(); moveLane(-1); }
+      else if (e.key === 'ArrowRight' || k === 'd') { e.preventDefault(); moveLane(1); }
+      else if (e.key === 'ArrowUp' || k === 'w' || e.key === ' ') { e.preventDefault(); doJump(); }
+      else if (e.key === 'ArrowDown' || k === 's') { e.preventDefault(); doSlide(); }
+    });
+
+    let touchStartX = 0, touchStartY = 0, touchConsumed = false;
+    canvas.addEventListener('touchstart', (e) => {
+      AudioEngine.ensure();
+      if (e.touches.length > 0) {
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+        touchConsumed = false;
+      }
+    }, { passive: true });
+
+    canvas.addEventListener('touchmove', (e) => {
+      if (touchConsumed || state.mode !== 'playing' || e.touches.length === 0) return;
+      const dx = e.touches[0].clientX - touchStartX;
+      const dy = e.touches[0].clientY - touchStartY;
+      if (Math.hypot(dx, dy) < 25) return;
+      touchConsumed = true;
+      if (Math.abs(dx) > Math.abs(dy)) moveLane(dx > 0 ? 1 : -1);
+      else if (dy < 0) doJump();
+      else doSlide();
+    }, { passive: true });
+
+    canvas.addEventListener('touchend', () => {
+      if (!touchConsumed && state.mode === 'playing' && state.bonusStage === 'vallam') {
+        handleVallamRowTap();
+      }
+    }, { passive: true });
+
+    document.getElementById('btn-vallam-row').addEventListener('click', handleVallamRowTap);
+    document.querySelectorAll('[data-snack]').forEach((btn) => {
+      btn.addEventListener('click', () => serveChayaSnack(btn.dataset.snack));
+    });
+
+    // Menu & Modal Button Wiring
+    document.getElementById('btn-play').addEventListener('click', startRun);
+    document.getElementById('btn-open-shop').addEventListener('click', () => {
+      renderShop();
+      document.getElementById('dlg-shop').showModal();
+    });
+    document.getElementById('btn-go-shop').addEventListener('click', () => {
+      dlgGameOver.close();
+      returnToMenu();
+      renderShop();
+      document.getElementById('dlg-shop').showModal();
+    });
+    document.querySelectorAll('[data-shoptab]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeShopTab = btn.dataset.shoptab;
+        renderShop();
+      });
+    });
+    document.getElementById('btn-open-missions').addEventListener('click', () => {
+      renderMissionsModal();
+      document.getElementById('dlg-missions').showModal();
+    });
+    document.getElementById('btn-claim-daily').addEventListener('click', () => {
+      const today = todayKey();
+      if (save.dailyRewardLastDate === today) return;
+      const amt = DAILY_REWARDS[save.dailyStreak % DAILY_REWARDS.length];
+      save.coconuts += amt;
+      save.dailyRewardLastDate = today;
+      save.dailyStreak++;
+      persistSave();
+      state.celebrateTimer = 1.4;
+      AudioEngine.sfxPowerup();
+      renderMissionsModal();
+      syncMenuStats();
+    });
+    document.getElementById('btn-open-tutorial').addEventListener('click', () => {
+      document.getElementById('dlg-tutorial').showModal();
+    });
+    document.getElementById('btn-hud-pause').addEventListener('click', togglePause);
+    document.getElementById('btn-resume').addEventListener('click', togglePause);
+    document.getElementById('btn-pause-restart').addEventListener('click', () => {
+      document.getElementById('dlg-pause').close();
+      beginGameplay();
+    });
+    document.getElementById('btn-pause-menu').addEventListener('click', () => {
+      document.getElementById('dlg-pause').close();
+      returnToMenu();
+    });
+    document.getElementById('btn-again').addEventListener('click', () => {
+      dlgGameOver.close();
+      beginGameplay();
+    });
+    document.getElementById('btn-go-menu').addEventListener('click', () => {
+      dlgGameOver.close();
+      returnToMenu();
+    });
+    function toggleMute() {
+      save.muted = !save.muted;
+      if (save.muted) AudioEngine.setRainLevel(0);
+      else AudioEngine.ensure();
+      persistSave();
+      syncMenuStats();
+    }
+    document.getElementById('btn-menu-mute').addEventListener('click', toggleMute);
+    document.getElementById('btn-hud-mute').addEventListener('click', toggleMute);
+    document.getElementById('btn-set-mute').addEventListener('click', toggleMute);
+    document.getElementById('btn-menu-settings').addEventListener('click', () => {
+      document.getElementById('dlg-settings').showModal();
+    });
+    document.getElementById('btn-set-quality').addEventListener('click', () => {
+      save.highQuality = !save.highQuality;
+      persistSave();
+      applyQuality();
+      syncMenuStats();
+    });
+    document.getElementById('btn-set-tut').addEventListener('click', () => {
+      document.getElementById('dlg-settings').close();
+      document.getElementById('dlg-tutorial').showModal();
+    });
+    document.getElementById('btn-set-reset').addEventListener('click', () => {
+      if (window.confirm('Reset best score, coconuts, missions and unlocks?')) {
+        save = defaultSave();
+        persistSave();
+        runner.applyCosmetics();
+        syncMenuStats();
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      applyQuality();
+    });
+
+    // =========================================================================
+    // ATMOSPHERE, RUNNER ANIMATIONS & MAIN 60 FPS GAME LOOP
+    // =========================================================================
+    let lastTime = null;
+
+    function updateAtmosphere(dt) {
+      state.cycleTime = Math.max(0, state.cycleTime + dt * (state.mode === 'playing' ? 1.0 : 0.35));
+      const phaseSpan = 26.0;
+      const total = phaseSpan * PHASES.length;
+      const pos = ((state.cycleTime % total) + total) % total / phaseSpan;
+      const idxA = ((Math.floor(pos) % PHASES.length) + PHASES.length) % PHASES.length;
+      const idxB = (idxA + 1) % PHASES.length;
+      const alpha = pos - Math.floor(pos);
+      const smooth = alpha * alpha * (3 - 2 * alpha);
+
+      const forceMonsoon = state.bonusStage === 'monsoon';
+      const A = forceMonsoon ? PHASES[3] : PHASES[idxA];
+      const B = forceMonsoon ? PHASES[3] : PHASES[idxB];
+
+      tmpSky.copy(A.sky).lerp(B.sky, smooth);
+      tmpFog.copy(A.fog).lerp(B.fog, smooth);
+      tmpDir.copy(A.dir).lerp(B.dir, smooth);
+
+      scene.background.copy(tmpSky);
+      scene.fog.color.copy(tmpFog);
+      dirLight.color.copy(tmpDir);
+      dirLight.intensity = A.dirInt + (B.dirInt - A.dirInt) * smooth;
+      hemiLight.intensity = A.hemiInt + (B.hemiInt - A.hemiInt) * smooth;
+
+      elCycle.textContent = forceMonsoon ? '🌧️ Monsoon Rush' : (smooth < 0.5 ? A.name : B.name);
+
+      const showLamps = forceMonsoon || (smooth < 0.5 ? A.lamps : B.lamps);
+      MAT.windowLit.color.setHex(showLamps ? 0xffe599 : 0x5c6b73);
+      MAT.lampGlow.color.setHex(showLamps ? 0xffd166 : 0xb0a890);
+
+      const showFireflies = !forceMonsoon && ((idxA === 2 && smooth < 0.85) || (idxB === 2 && smooth > 0.25));
+      for (let i = 0; i < fireflies.length; i++) {
+        const f = fireflies[i];
+        f.mesh.visible = showFireflies;
+        if (showFireflies) {
+          f.mesh.position.y = 1.0 + Math.sin(state.cycleTime * 2.4 + f.seed) * 0.65;
+          f.mesh.position.x += Math.sin(state.cycleTime * 1.7 + f.seed) * dt * 0.8;
+          if (state.mode === 'playing') {
+            f.mesh.position.z += state.speed * dt * 0.55;
+            if (f.mesh.position.z > 8) f.mesh.position.z = -62;
+          }
+        }
+      }
+
+      const rainStrength = forceMonsoon ? 1.0 : (A.rain + (B.rain - A.rain) * smooth);
+      const showRain = rainStrength > 0.18;
+      for (let i = 0; i < rainDrops.length; i++) {
+        const r = rainDrops[i];
+        r.visible = showRain;
+        if (showRain) {
+          r.position.y -= 25 * dt;
+          r.position.x -= 3.5 * dt;
+          if (state.mode === 'playing') r.position.z += state.speed * dt * 0.7;
+          if (r.position.y < 0 || r.position.z > 9) {
+            r.position.set((Math.random() - 0.5) * 22, 11 + Math.random() * 4, -Math.random() * 46 + 4);
+          }
+        }
+      }
+
+      for (let i = 0; i < flyingEgrets.length; i++) {
+        const fe = flyingEgrets[i];
+        const flap = Math.sin(state.cycleTime * 6.5 + fe.phase) * 0.45;
+        fe.wingL.rotation.z = flap;
+        fe.wingR.rotation.z = -flap;
+        fe.bird.position.z += (state.mode === 'playing' ? state.speed * 0.45 : 3.5) * dt;
+        fe.bird.position.x += Math.sin(state.cycleTime * 0.5 + fe.phase) * dt * 1.1;
+        if (fe.bird.position.z > 12) {
+          fe.bird.position.set(-16 + Math.random() * 32, 8.5 + Math.random() * 4, -135 - Math.random() * 35);
+        }
+      }
+
+      const isDaytime = !forceMonsoon && (idxA === 0 || idxA === 1);
+      const fastDrum = state.chendaTimer > 0 || state.bonusStage === 'vallam';
+      AudioEngine.update(dt, state.mode === 'playing', fastDrum, isDaytime, rainStrength);
+    }
+
+    function animateRunner(dt) {
+      state.animTime += dt * (state.mode === 'playing' ? state.speed * 0.72 : 4.5);
+      const t = state.animTime;
+      const bp = runner.bodyPivot;
+
+      if (state.celebrateTimer > 0) state.celebrateTimer = Math.max(0, state.celebrateTimer - dt);
+      if (runner.shieldAura.visible) runner.shieldAura.rotation.y += dt * 1.8;
+
+      if (state.mode === 'menu') {
+        const spin = state.celebrateTimer > 0 ? state.celebrateTimer * Math.PI * 2 : Math.sin(t * 0.45) * 0.35;
+        const hop = state.celebrateTimer > 0 ? Math.abs(Math.sin(state.celebrateTimer * 9)) * 0.65 : Math.abs(Math.sin(t * 1.4)) * 0.32;
+        runner.root.position.set(0, hop, 2.2);
+        runner.root.rotation.y = spin;
+        bp.position.set(0, 0, 0);
+        bp.rotation.set(0, 0, 0);
+        bp.scale.set(1, 1, 1);
+        runner.armL.pivot.rotation.set(-2.5 + Math.sin(t * 2.8) * 0.35, 0, -0.35);
+        runner.armR.pivot.rotation.set(-2.5 - Math.sin(t * 2.8) * 0.35, 0, 0.35);
+        runner.legL.rotation.x = Math.sin(t * 1.4) * 0.25;
+        runner.legR.rotation.x = -Math.sin(t * 1.4) * 0.25;
+        return;
+      }
+
+      if (state.bonusStage === 'chaya') {
+        // Runner standing cheerfully beside Chayakada tea counter!
+        runner.root.position.set(1.55, Math.abs(Math.sin(t * 0.8)) * 0.15, -0.85);
+        runner.root.rotation.y = -0.35;
+        bp.position.set(0, 0, 0);
+        bp.rotation.set(0, state.celebrateTimer > 0 ? Math.sin(state.celebrateTimer * 18) * 0.4 : 0, 0);
+        bp.scale.set(1, 1, 1);
+        runner.armL.pivot.rotation.set(-1.3 + Math.sin(t * 1.2) * 0.3, 0, -0.2);
+        runner.armR.pivot.rotation.set(-2.2, 0, 0.3);
+        runner.legL.rotation.x = 0;
+        runner.legR.rotation.x = 0;
+        return;
+      }
+
+      runner.root.position.set(state.x, state.y, 0);
+      const celebrateSpin = state.celebrateTimer > 0 ? Math.sin(state.celebrateTimer * Math.PI * 2) * 0.65 : 0;
+      runner.root.rotation.y = Math.PI + (LANES[state.lane] - state.x) * -0.15 + celebrateSpin;
+
+      if (state.bonusStage === 'vallam') {
+        // Rowing animation aboard the Chundan Vallam snake boat!
+        const rowCycle = Math.sin(state.vallamPhase * Math.PI * 2);
+        bp.position.set(0, 0.15, 0);
+        bp.rotation.set(rowCycle * 0.22, 0, 0);
+        bp.scale.set(1, 1, 1);
+        runner.armL.pivot.rotation.set(-1.1 + rowCycle * 0.65, 0, -0.15);
+        runner.armR.pivot.rotation.set(-1.1 + rowCycle * 0.65, 0, 0.15);
+        runner.legL.rotation.x = 0.1;
+        runner.legR.rotation.x = -0.1;
+        for (const p of runner.paddles) {
+          p.oar.rotation.x = rowCycle * 0.65;
+        }
+      } else if (state.bonusStage === 'kite' || state.umbrellaTimer > 0) {
+        bp.position.set(0, Math.sin(t * 0.4) * 0.12, 0);
+        bp.rotation.set(0.12, 0, 0);
+        bp.scale.set(1, 1, 1);
+        runner.armL.pivot.rotation.set(-2.4, 0, -0.22);
+        runner.armR.pivot.rotation.set(state.bonusStage === 'kite' ? -2.4 : 0.35, 0, 0.22);
+        runner.legL.rotation.x = 0.25;
+        runner.legR.rotation.x = -0.15;
+      } else if (state.slideTimer > 0) {
+        bp.position.set(0, -0.45, 0);
+        bp.rotation.set(-0.78, 0, 0);
+        bp.scale.set(1, 0.72, 1);
+        runner.armL.pivot.rotation.set(-0.6, 0, -0.35);
+        runner.armR.pivot.rotation.set(-0.6, 0, 0.35);
+        runner.legL.rotation.x = -0.75;
+        runner.legR.rotation.x = -0.55;
+      } else if (state.isJumping) {
+        bp.position.set(0, 0, 0);
+        bp.rotation.set(0.14, 0, 0);
+        bp.scale.set(1, 1, 1);
+        runner.armL.pivot.rotation.set(-2.1, 0, -0.25);
+        runner.armR.pivot.rotation.set(-2.1, 0, 0.25);
+        runner.legL.rotation.x = 0.55;
+        runner.legR.rotation.x = -0.35;
+      } else if (state.celebrateTimer > 0) {
+        // Celebrate pose while running!
+        bp.position.set(0, Math.abs(Math.sin(t * 1.3)) * 0.28, 0);
+        bp.rotation.set(0.05, 0, 0);
+        bp.scale.set(1, 1, 1);
+        runner.armL.pivot.rotation.set(-2.6, 0, -0.4);
+        runner.armR.pivot.rotation.set(-2.6, 0, 0.4);
+        runner.legL.rotation.x = -Math.sin(t) * 1.0;
+        runner.legR.rotation.x = Math.sin(t) * 1.0;
+      } else {
+        const bob = Math.abs(Math.sin(t)) * 0.14;
+        const wobble = state.stumbleAnim > 0 ? Math.sin(state.stumbleAnim * 38) * 0.38 : 0;
+        bp.position.set(0, bob, 0);
+        bp.rotation.set(0.15, wobble, wobble * 0.7);
+        bp.scale.set(1, 1, 1);
+        runner.armL.pivot.rotation.set(Math.sin(t) * 0.95, 0, -0.1);
+        runner.armR.pivot.rotation.set(-Math.sin(t) * 0.95, 0, 0.1);
+        runner.legL.rotation.x = -Math.sin(t) * 1.05;
+        runner.legR.rotation.x = Math.sin(t) * 1.05;
+        runner.munduGroup.rotation.z = Math.sin(t) * 0.06;
+      }
+    }
+
+    function updateGameplay(dt) {
+      const mult = state.chendaTimer > 0 ? 2 : 1;
+
+      // Active Bonus Stage Timer
+      if (state.bonusStage) {
+        state.bonusTimer = Math.max(0, state.bonusTimer - dt);
+        if (state.bonusStage === 'chaya') {
+          document.getElementById('chaya-timer').textContent = Math.ceil(state.bonusTimer);
+          if (state.bonusTimer <= 0) endBonusStage();
+          elScore.textContent = Math.floor(state.score).toLocaleString();
+          elCoco.textContent = state.runCoconuts;
+          return; // Stationary 15-second tea shop break!
+        } else {
+          elBonusSub.innerHTML = `${
+            state.bonusStage === 'vallam' ? 'Tap ROW in the green beat zone!' :
+            state.bonusStage === 'monsoon' ? 'Rain, splashes & slightly slippery lanes!' :
+            state.bonusStage === 'pookalam' ? 'Collect matching flowers for the carpet!' :
+            'Swipe Up/Down & Left/Right through sky coin rings!'
+          } (<b>${Math.ceil(state.bonusTimer)}s</b>)`;
+          if (state.bonusTimer <= 0) {
+            endBonusStage();
+          }
+        }
+      }
+
+      // Check 500 m Bonus Stage Trigger!
+      if (!state.bonusStage && state.distance >= state.nextBonusDist) {
+        const kind = BONUS_ORDER[state.bonusIndex % BONUS_ORDER.length];
+        state.bonusIndex++;
+        state.nextBonusDist += 500;
+        startBonusStage(kind);
+        if (kind === 'chaya') return;
+      }
+
+      // Speed calculation (including Vallam Kali rhythm rowing boost!)
+      if (state.bonusStage === 'vallam') {
+        state.vallamPhase = (state.vallamPhase + dt * 1.15) % 1;
+        state.vallamBoost = Math.max(0, state.vallamBoost - dt * 3.2);
+        document.getElementById('vallam-cursor').style.left = `${state.vallamPhase * 92}%`;
+        state.speed = 20 + state.vallamBoost;
+      } else {
+        state.speed = Math.min(MAX_SPEED, BASE_SPEED + state.distance * 0.0065);
+      }
+
+      const dz = state.speed * dt;
+      state.distance += dz;
+      state.score += dz * 2.0 * mult;
+
+      // Lane movement (with slightly slippery inertia during Monsoon Rush!)
+      const targetX = LANES[state.lane];
+      if (state.bonusStage === 'monsoon') {
+        const spring = 38.0;
+        const damping = 7.4; // slightly slippery glide!
+        state.vx += (targetX - state.x) * spring * dt;
+        state.vx *= Math.exp(-damping * dt);
+        state.x += state.vx * dt;
+        if (Math.random() < 0.25) burstParticles(state.x, 0.12, 0.2, MAT.puddle, 1);
+      } else {
+        state.vx = 0;
+        state.x += (targetX - state.x) * Math.min(1, dt * 15);
+      }
+
+      // Timers
+      if (state.magnetTimer > 0) state.magnetTimer = Math.max(0, state.magnetTimer - dt);
+      if (state.chendaTimer > 0) state.chendaTimer = Math.max(0, state.chendaTimer - dt);
+      if (state.landingGrace > 0) state.landingGrace = Math.max(0, state.landingGrace - dt);
+
+      // Vertical physics
+      if (state.bonusStage === 'kite') {
+        const kiteTargetY = state.kiteTier === 1 ? 6.4 : 4.0;
+        state.y += (kiteTargetY - state.y) * Math.min(1, dt * 7.5);
+      } else if (state.bonusStage === 'vallam') {
+        state.y = 0.22 + Math.sin(state.animTime * 0.35) * 0.06;
+      } else if (state.umbrellaTimer > 0) {
+        state.umbrellaTimer = Math.max(0, state.umbrellaTimer - dt);
+        state.y += (3.65 - state.y) * Math.min(1, dt * 7);
+        if (state.umbrellaTimer === 0) {
+          runner.umbrellaProp.visible = false;
+          state.isJumping = true;
+          state.vy = -4.0;
+          state.landingGrace = 1.2;
+        }
+      } else if (state.isJumping) {
+        state.y += state.vy * dt;
+        state.vy += GRAVITY * dt;
+        if (state.y <= 0) {
+          state.y = 0;
+          state.vy = 0;
+          state.isJumping = false;
+        }
+      }
+
+      if (state.slideTimer > 0) state.slideTimer = Math.max(0, state.slideTimer - dt);
+      if (state.stumbleTimer > 0) state.stumbleTimer = Math.max(0, state.stumbleTimer - dt);
+      if (state.stumbleAnim > 0) state.stumbleAnim = Math.max(0, state.stumbleAnim - dt);
+
+      // Recycle road chunks
+      for (let i = 0; i < roadChunks.length; i++) {
+        const c = roadChunks[i];
+        c.position.z += dz;
+        if (c.position.z > CHUNK_LEN) c.position.z -= NUM_CHUNKS * CHUNK_LEN;
+      }
+
+      // Spawn waves
+      state.nextSpawnZ += dz;
+      const minGap = state.bonusStage === 'pookalam' ? 10 : state.bonusStage === 'kite' ? 16 : Math.max(19.5, state.speed * 0.92);
+      while (state.nextSpawnZ > -180) {
+        spawnWave(state.nextSpawnZ);
+        state.nextSpawnZ -= minGap + Math.random() * 3.5;
+      }
+
+      const pBottom = state.y;
+      const pTop = state.y + (state.slideTimer > 0 ? 1.05 : 2.15);
+
+      // Obstacles
+      for (let i = activeObstacles.length - 1; i >= 0; i--) {
+        const ob = activeObstacles[i];
+        ob.z += dz;
+        ob.mesh.position.z = ob.z;
+
+        if (!ob.hit && state.umbrellaTimer <= 0 && state.landingGrace <= 0 && state.bonusStage !== 'kite' && Math.abs(ob.z) < OBSTACLE_SPECS[ob.type].halfD + 0.28) {
+          const spec = OBSTACLE_SPECS[ob.type];
+          if (Math.abs(state.x - LANES[ob.lane]) < spec.halfW + 0.28) {
+            if (pTop > spec.minY && pBottom < spec.maxY) {
+              ob.hit = true;
+              if (state.bonusStage === 'monsoon' && ob.type === 'puddle') {
+                // Big cheerful splash in Monsoon Rush!
+                burstParticles(state.x, 0.35, 0, MAT.puddle, 14);
+                AudioEngine.sfxSlide();
+                state.vx += (Math.random() < 0.5 ? -1 : 1) * 4.5;
+              } else {
+                const changingIntoLane = Math.abs(targetX - state.x) > 0.38 && ob.lane === state.lane && state.prevLane !== state.lane;
+                if (changingIntoLane) {
+                  state.lane = state.prevLane;
+                  triggerStumble(`Clipped the side of a ${ob.type.replace('_', ' ')}!`);
+                } else if (spec.softBump) {
+                  if (ob.type === 'puddle') burstParticles(state.x, 0.2, 0, MAT.puddle, 10);
+                  triggerStumble(ob.type === 'puddle' ? 'Slipped in a muddy puddle!' : 'Tripped on fallen coconuts!');
+                } else {
+                  endRun(`Crashed into a ${ob.type.replace('_', ' ')}!`);
+                  if (state.mode === 'gameover') return;
+                }
+              }
+            }
+          }
+        }
+        if (ob.z > 14) releaseObstacle(i);
+      }
+
+      // Power-ups
+      for (let i = activePowerups.length - 1; i >= 0; i--) {
+        const pu = activePowerups[i];
+        pu.z += dz;
+        pu.mesh.position.z = pu.z;
+        pu.mesh.rotation.y += dt * 2.6;
+        if (Math.abs(pu.z) < 1.1 && Math.abs(pu.x - state.x) < 1.05 && Math.abs(pu.y - (state.y + 1.0)) < 1.55) {
+          const t = pu.type;
+          releasePowerup(i);
+          activatePowerup(t);
+          continue;
+        }
+        if (pu.z > 12) releasePowerup(i);
+      }
+
+      // Onam Pookalam Flowers
+      for (let i = activeFlowers.length - 1; i >= 0; i--) {
+        const f = activeFlowers[i];
+        f.z += dz;
+        f.group.position.z = f.z;
+        f.group.rotation.y += dt * 2.8;
+        if (Math.abs(f.z) < 1.1 && Math.abs(f.x - state.x) < 1.1 && Math.abs(f.y - (state.y + 1.0)) < 1.5) {
+          state.pookalam[f.color]++;
+          addRunCoconuts(1);
+          AudioEngine.sfxCoin();
+          burstParticles(f.x, f.y, f.z, FLOWER_SPECS[f.color].mat, 6);
+          releaseFlower(i);
+          renderPookalamHud();
+          if (!state.pookalam.completed && FLOWER_KEYS.every((k) => state.pookalam[k] >= state.pookalam.target)) {
+            state.pookalam.completed = true;
+            state.celebrateTimer = 1.4;
+            addRunCoconuts(35);
+            AudioEngine.sfxPowerup();
+            showToast('🌸 Onam Pookalam Complete! +35 🥥 Jackpot!');
+          }
+          continue;
+        }
+        if (f.z > 12) releaseFlower(i);
+      }
+
+      // Kite Festival Sky Coin Rings
+      for (let i = activeKiteRings.length - 1; i >= 0; i--) {
+        const r = activeKiteRings[i];
+        r.z += dz;
+        r.mesh.position.z = r.z;
+        r.mesh.rotation.z += dt * 1.8;
+        if (!r.passed && Math.abs(r.z) < 1.3 && Math.abs(r.x - state.x) < 1.45 && Math.abs(r.y - (state.y + 1.1)) < 1.65) {
+          r.passed = true;
+          addRunCoconuts(8);
+          AudioEngine.sfxPowerup();
+          burstParticles(r.x, r.y, r.z, MAT.goldCoco, 10);
+          releaseKiteRing(i);
+          continue;
+        }
+        if (r.z > 12) releaseKiteRing(i);
+      }
+
+      // Golden Coconuts
+      const magnetActive = state.magnetTimer > 0 || state.umbrellaTimer > 0 || state.bonusStage === 'vallam';
+      for (let i = activeCoconuts.length - 1; i >= 0; i--) {
+        const c = activeCoconuts[i];
+        c.z += dz;
+        if (magnetActive && c.z > -16 && c.z < 3) {
+          const pull = state.magnetTimer > 0 ? 13 : 5.5;
+          c.x += (state.x - c.x) * Math.min(1, dt * pull);
+          c.y += ((state.y + 1.0) - c.y) * Math.min(1, dt * pull);
+          c.mesh.position.x = c.x;
+          c.mesh.position.y = c.y;
+        }
+        c.mesh.position.z = c.z;
+        c.mesh.rotation.y += dt * 3.2;
+
+        if (Math.abs(c.z) < 1.05 && Math.abs(c.x - state.x) < 1.05 && Math.abs(c.y - (state.y + 1.0)) < 1.4) {
+          addRunCoconuts(1);
+          AudioEngine.sfxCoin();
+          burstParticles(c.x, c.y, c.z, MAT.goldCoco, 5);
+          releaseCoconut(i);
+          continue;
+        }
+        if (c.z > 12) releaseCoconut(i);
+      }
+
+      // HUD updates
+      elScore.textContent = Math.floor(state.score).toLocaleString();
+      elMult.hidden = mult === 1;
+      elDist.textContent = Math.floor(state.distance);
+      elCoco.textContent = state.runCoconuts;
+      elBonusM.textContent = Math.max(0, Math.ceil(state.nextBonusDist - state.distance));
+      elStumble.hidden = state.stumbleTimer <= 0;
+      if (state.stumbleTimer > 0) elStumbleT.textContent = state.stumbleTimer.toFixed(1);
+
+      document.getElementById('pu-chip-shield').hidden = !state.hasShield;
+      const chipMag = document.getElementById('pu-chip-magnet');
+      chipMag.hidden = state.magnetTimer <= 0;
+      if (state.magnetTimer > 0) document.getElementById('pu-fill-magnet').style.width = `${(state.magnetTimer / 8) * 100}%`;
+
+      const chipChenda = document.getElementById('pu-chip-chenda');
+      chipChenda.hidden = state.chendaTimer <= 0;
+      if (state.chendaTimer > 0) document.getElementById('pu-fill-chenda').style.width = `${(state.chendaTimer / 10) * 100}%`;
+
+      const chipUmb = document.getElementById('pu-chip-umbrella');
+      chipUmb.hidden = state.umbrellaTimer <= 0;
+      if (state.umbrellaTimer > 0) document.getElementById('pu-fill-umbrella').style.width = `${(state.umbrellaTimer / 5) * 100}%`;
+    }
+
+    function updateParticles(dt) {
+      for (let i = activeParticles.length - 1; i >= 0; i--) {
+        const p = activeParticles[i];
+        p.life -= dt;
+        if (p.life <= 0) {
+          p.mesh.visible = false;
+          particlePool.push(p);
+          activeParticles.splice(i, 1);
+          continue;
+        }
+        p.vy -= 14 * dt;
+        p.mesh.position.x += p.vx * dt;
+        p.mesh.position.y += p.vy * dt;
+        p.mesh.position.z += p.vz * dt;
+        p.mesh.rotation.x += dt * 6;
+        p.mesh.rotation.y += dt * 5;
+      }
+    }
+
+    function updateCamera(dt) {
+      if (state.mode === 'menu') {
+        camera.position.set(0, 2.7, 6.4);
+        camera.lookAt(0, 1.5, 1.5);
+        return;
+      }
+      if (state.bonusStage === 'chaya') {
+        camera.position.set(0, 2.5, 4.8);
+        camera.lookAt(0, 1.4, -2.0);
+        return;
+      }
+      let shakeX = 0, shakeY = 0;
+      if (state.shakeTimer > 0) {
+        state.shakeTimer = Math.max(0, state.shakeTimer - dt);
+        shakeX = (Math.random() - 0.5) * 0.35;
+        shakeY = (Math.random() - 0.5) * 0.25;
+      }
+      const targetCamX = state.x * 0.48 + shakeX;
+      const baseCamY = state.bonusStage === 'vallam' ? 5.9 : 4.9;
+      const targetCamY = baseCamY + state.y * 0.55 + shakeY;
+      camera.position.x += (targetCamX - camera.position.x) * Math.min(1, dt * 8);
+      camera.position.y += (targetCamY - camera.position.y) * Math.min(1, dt * 8);
+      camera.position.z = state.bonusStage === 'vallam' ? 9.8 : 8.4;
+      camera.lookAt(state.x * 0.32, 1.65 + state.y * 0.45, -11);
+    }
+
+    function tick(now) {
+      requestAnimationFrame(tick);
+      if (lastTime === null) lastTime = now;
+      const rawDt = (now - lastTime) / 1000;
+      lastTime = now;
+      const dt = Math.max(0, Math.min(0.05, Number.isFinite(rawDt) ? rawDt : 0.016));
+
+      try {
+        updateAtmosphere(dt);
+        if (state.mode === 'playing') {
+          updateGameplay(dt);
+        }
+        animateRunner(dt);
+        updateParticles(dt);
+        updateCamera(dt);
+
+        renderer.render(scene, camera);
+      } catch (err) {
+        console.error('Frame error:', err);
+      }
+    }
+
+    // Render initial 3D village frame immediately on load
+    updateAtmosphere(0);
+    animateRunner(0);
+    updateCamera(0);
+    renderer.render(scene, camera);
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>
